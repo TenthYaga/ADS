@@ -1,5 +1,5 @@
-# ADS Chicago 2026 — Convention App Prototype
+# ADS Convention App Prototype
 
-Interactive prototype for the American Druze Society Chicago 2026 Thanksgiving Convention (Nov 25–29, 2026).
+Interactive prototype for the American Druze Society Thanksgiving Convention (loaded with the Nov 25–29, 2026 Chicago program).
 
 Hosted via GitHub Pages: https://tenthyaga.github.io/ADS/
