@@ -4,4 +4,4 @@ Interactive prototype for the American Druze Society Thanksgiving Convention (lo
 
 Hosted via GitHub Pages: https://tenthyaga.github.io/ADS/
 
-- [Product & Technical Specification](ads_chicago_2026_app_spec.md)
+- [Product & Technical Specification](ads_conventions_app_spec.md)
