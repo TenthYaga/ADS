@@ -1,0 +1,2458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADS Chicago 2026 — Convention App Prototype</title>
+  <meta name="description" content="Interactive prototype for the American Druze Society Chicago 2026 Thanksgiving Convention app (Nov 25–29)." />
+  <meta name="theme-color" content="#1A4D8C" />
+  <meta property="og:title" content="ADS Chicago 2026 — Convention App Prototype" />
+  <meta property="og:description" content="Interactive program, Family Hub, Activities pre-registration, and targeted alerts for ADS Chicago 2026." />
+  <meta property="og:type" content="website" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+    }
+    /* 3 User-Selectable Palettes: Light, Balanced (default), Dark */
+    body.theme-light {
+      --background: #F6FAFD;
+      --content: #FFFFFF;
+      --card: #FFFFFF;
+      --sidebar: #F2F7FB;
+      --border: #DCE6F0;
+      --card-border: #E8F0F7;
+      --foreground: #1E293B;
+      --muted-foreground: #5B6B7C;
+      --placeholder: #8394A5;
+      --primary: #1A4D8C;
+      --primary-foreground: #FFFFFF;
+      --secondary: #3F5571;
+      --secondary-foreground: #FFFFFF;
+      --accent: #DFB05A;
+      --link: #23A4DC;
+      --success: #2E7D32;
+      --warning: #B8860B;
+      --error: #C63B2E;
+      --chart-1: #1A4D8C;
+      --chart-2: #23A4DC;
+      --chart-3: #2E7D32;
+      --chart-4: #CB7163;
+      --chart-5: #DFB05A;
+      --chart-6: #90927C;
+    }
+
+    body.theme-balanced {
+      --background: #111316;
+      --content: #181B20;
+      --card: #1F2329;
+      --sidebar: #15181C;
+      --border: #2F353F;
+      --card-border: #272C35;
+      --foreground: #F0F2F5;
+      --muted-foreground: #A3ACB8;
+      --placeholder: #737D8A;
+      --primary: #3A72B8;
+      --primary-foreground: #FFFFFF;
+      --secondary: #4A5563;
+      --secondary-foreground: #FFFFFF;
+      --accent: #DFB05A;
+      --link: #6CA6CD;
+      --success: #52B765;
+      --warning: #E5B94E;
+      --error: #E5645A;
+      --chart-1: #6B829E;
+      --chart-2: #7FA185;
+      --chart-3: #52B765;
+      --chart-4: #DF887A;
+      --chart-5: #DFB05A;
+      --chart-6: #B0B39B;
+    }
+
+    /* Standalone CSS variable defaults (for external hosting outside Antigravity) */
+    :root {
+      --background: #111316;
+      --content: #181B20;
+      --card: #1F2329;
+      --sidebar: #15181C;
+      --border: #2F353F;
+      --card-border: #272C35;
+      --foreground: #F0F2F5;
+      --muted-foreground: #A3ACB8;
+      --placeholder: #737D8A;
+      --primary: #3A72B8;
+      --primary-foreground: #FFFFFF;
+      --secondary: #4A5563;
+      --secondary-foreground: #FFFFFF;
+      --accent: #DFB05A;
+      --link: #6CA6CD;
+      --success: #52B765;
+      --warning: #E5B94E;
+      --error: #E5645A;
+      --chart-1: #6B829E;
+      --chart-2: #7FA185;
+      --chart-3: #52B765;
+      --chart-4: #DF887A;
+      --chart-5: #DFB05A;
+      --chart-6: #B0B39B;
+    }
+
+    body.theme-dark {
+      --background: #0D1117;
+      --content: #161B22;
+      --card: #1C2128;
+      --sidebar: #13171D;
+      --border: #30363D;
+      --card-border: #262C34;
+      --foreground: #E6EDF3;
+      --muted-foreground: #9BA6B2;
+      --placeholder: #6E7681;
+      --primary: #4F8CFF;
+      --primary-foreground: #FFFFFF;
+      --secondary: #374151;
+      --secondary-foreground: #FFFFFF;
+      --accent: #8B5CF6;
+      --link: #58A6FF;
+      --success: #3FB950;
+      --warning: #D29922;
+      --error: #F85149;
+      --chart-1: #4F8CFF;
+      --chart-2: #39C5CF;
+      --chart-3: #3FB950;
+      --chart-4: #F778BA;
+      --chart-5: #D29922;
+      --chart-6: #A371F7;
+    }
+    /* 3-level text sizing: none (smallest/A-), text-size-md (default/A, previous A+), text-size-lg (largest/A+) */
+    body.text-size-md { font-size: 16.5px !important; }
+    body.text-size-md .text-xs { font-size: 0.875rem !important; line-height: 1.35 !important; }
+    body.text-size-md .text-sm { font-size: 1rem !important; line-height: 1.45 !important; }
+    body.text-size-md .text-base { font-size: 1.125rem !important; }
+
+    body.text-size-lg { font-size: 18.5px !important; }
+    body.text-size-lg .text-xs { font-size: 1rem !important; line-height: 1.4 !important; }
+    body.text-size-lg .text-sm { font-size: 1.125rem !important; line-height: 1.5 !important; }
+    body.text-size-lg .text-base { font-size: 1.25rem !important; line-height: 1.5 !important; }
+    body.text-size-lg .text-lg { font-size: 1.375rem !important; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Refined semantic tints using color-mix so both light & dark modes look rich */
+    .tint-primary { background: color-mix(in srgb, var(--primary) 13%, transparent); color: var(--primary); }
+    .tint-primary-border { border-color: color-mix(in srgb, var(--primary) 32%, transparent); }
+    .tint-success { background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success); }
+    .tint-success-border { border-color: color-mix(in srgb, var(--success) 35%, transparent); }
+    .tint-warning { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
+    .tint-warning-border { border-color: color-mix(in srgb, var(--warning) 38%, transparent); }
+    .tint-error { background: color-mix(in srgb, var(--error) 14%, transparent); color: var(--error); }
+    .tint-error-border { border-color: color-mix(in srgb, var(--error) 35%, transparent); }
+    .tint-link { background: color-mix(in srgb, var(--link) 13%, transparent); color: var(--link); }
+    .tint-link-border { border-color: color-mix(in srgb, var(--link) 32%, transparent); }
+
+    .hero-surface {
+      background:
+        radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--primary) 7%, transparent) 0%, transparent 55%),
+        radial-gradient(90% 100% at 0% 100%, color-mix(in srgb, var(--accent) 8%, transparent) 0%, transparent 60%),
+        var(--card);
+    }
+    body.theme-dark .hero-surface {
+      background:
+        radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--primary) 18%, transparent) 0%, transparent 55%),
+        radial-gradient(90% 100% at 0% 100%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 60%),
+        var(--card);
+    }
+
+    .card-elevated {
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+    }
+    .card-interactive:hover {
+      border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+      box-shadow: 0 6px 20px -10px rgba(0, 0, 0, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .nav-pill-active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      box-shadow: 0 2px 10px -2px color-mix(in srgb, var(--primary) 50%, transparent);
+    }
+
+    .glass-header {
+      background: color-mix(in srgb, var(--card) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .switch-track {
+      width: 38px; height: 22px; border-radius: 9999px;
+      background: color-mix(in srgb, var(--muted-foreground) 32%, transparent);
+      position: relative; transition: background 0.18s ease; flex-shrink: 0;
+    }
+    .switch-track.on { background: var(--primary); }
+    .switch-thumb {
+      width: 16px; height: 16px; border-radius: 9999px;
+      background: #fff; position: absolute; top: 3px; left: 3px;
+      transition: transform 0.18s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.28);
+    }
+    .switch-track.on .switch-thumb { transform: translateX(16px); }
+
+    /* Horizontal Timeline */
+    .ht-scroll {
+      overflow-x: auto;
+      overflow-y: visible;
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent) transparent;
+    }
+    .ht-scroll::-webkit-scrollbar { height: 8px; }
+    .ht-scroll::-webkit-scrollbar-track { background: transparent; }
+    .ht-scroll::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--muted-foreground) 35%, transparent);
+      border-radius: 9999px;
+    }
+    .ht-sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 15;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+    }
+    .ht-bar {
+      position: absolute;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 92%, var(--content));
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .ht-bar:hover {
+      z-index: 20 !important;
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.32);
+    }
+    .ht-now-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--error);
+      z-index: 22;
+      pointer-events: none;
+    }
+    .ht-now-badge {
+      position: absolute;
+      top: 4px;
+      transform: translateX(-50%);
+      z-index: 25;
+      background: var(--error);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      pointer-events: none;
+    }
+    .ht-now-dot {
+      position: absolute;
+      top: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--error);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 28%, transparent);
+    }
+    .photo-thumb {
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+    .photo-thumb:hover { transform: scale(1.02); }
+
+    .fade-in { animation: fadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .sheet-in { animation: sheetIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes sheetIn { from { opacity: 0; transform: translateY(18px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .toast-in { animation: toastIn 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .pop-in { animation: popIn 0.14s ease-out; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(-4px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] m-0 p-0">
+  <div id="app" class="min-w-0 pb-24 sm:pb-10">
+
+    <!-- Sticky Glass Header -->
+    <header class="sticky top-0 z-30 glass-header border-b border-[var(--border)]">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+        <!-- Brand -->
+        <button type="button" onclick="setTab('home')" class="flex items-center gap-2.5 min-w-0 text-left group">
+          <div class="h-9 sm:h-10 rounded-xl bg-white border border-[var(--border)] flex items-center justify-center shrink-0 shadow-sm px-1.5 py-0.5 overflow-hidden">
+            <img src="data:image/png;base64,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" alt="American Druze Society logo" class="h-full w-auto object-contain block" />
+          </div>
+          <div class="min-w-0 leading-tight">
+            <div class="font-bold text-sm sm:text-base tracking-tight truncate">ADS Chicago 2026</div>
+            <div class="text-xs text-[var(--muted-foreground)] truncate hidden sm:block">Nov 25–29 · Sheraton Grand Riverwalk</div>
+          </div>
+        </button>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Custom Profile Switcher Trigger -->
+          <div class="relative" id="profileMenuWrap">
+            <button id="profileMenuBtn" type="button" onclick="toggleProfileMenu(event)"
+              class="h-8 pl-1.5 pr-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold flex items-center gap-2 hover:border-[var(--primary)] transition max-w-[190px] sm:max-w-[230px]">
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation Strip -->
+      <nav class="hidden sm:block border-t border-[var(--card-border)]">
+        <div class="max-w-6xl mx-auto px-6 py-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar" id="desktopNav"></div>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-4 sm:pt-5 space-y-4 min-w-0">
+      <!-- Inline Profile & Display Menu (renders right below header on both phone & desktop; never clipped by sticky/backdrop-filter) -->
+      <div id="profileMenu" onclick="event.stopPropagation()" class="hidden pop-in w-full sm:w-80 sm:ml-auto rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl p-2.5"></div>
+      <div id="urgentBanner"></div>
+      <div id="viewRoot" class="fade-in min-w-0"></div>
+    </main>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 glass-header border-t border-[var(--border)] px-1.5 py-1.5 flex items-center justify-around gap-0.5" id="mobileNav"></nav>
+
+    <!-- Session Detail Modal / Slide-up Sheet -->
+    <div id="modalBackdrop" class="hidden fixed inset-0 z-40 bg-black/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal(event)">
+      <div id="modalPanel" class="sheet-in w-full sm:max-w-xl max-h-[89vh] overflow-y-auto bg-[var(--card)] border border-[var(--border)] rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 space-y-4" onclick="event.stopPropagation()"></div>
+    </div>
+
+    <!-- Toast Stack -->
+    <div id="toastStack" class="fixed bottom-20 sm:bottom-5 right-3 sm:right-5 z-50 flex flex-col gap-2 max-w-[92vw] sm:max-w-sm pointer-events-none"></div>
+  </div>
+
+<script>
+// Clean Lucide-style SVG icon helpers
+const ICON = {
+  home: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10"/></svg>`,
+  calendar: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+  bookmark: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
+  bookmarkFill: `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
+  users: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  bell: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+  map: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+  shield: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+  search: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
+  clock: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>`,
+  pin: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+  bus: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>`,
+  moon: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+  alert: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>`,
+  trophy: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
+  check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
+  plus: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>`,
+  x: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
+  lock: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+  chevronDown: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`,
+  chevronRight: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`,
+  send: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>`,
+  mail: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
+  sparkles: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>`,
+  dollar: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+};
+
+// All 91 exact sessions parsed from 11-1_ADS_Chicago_2026_Program_Rooms_hotel-bdc56x.xlsx
+const RAW_SESSIONS = [
+["s1","Wed",900,1170,"3:00 PM","7:30 PM","Registration","All ages",["ALL"],"All","All",[],"Registration desk",0,"","","",0,"Main entrance - Registration desk",0,0],
+["s2","Wed",1170,1440,"7:30 PM","12:00 AM","Welcome to Chicago Dinner + Social time","All ages",["ALL"],"All","All",[],"Sheraton Chicago Ballrooms 4–7",0,"","","",0,"Doors open at 7:30 PM, dinner at 8:00 PM · Round Tables",0,0],
+["s3","Wed",1260,1350,"9:00 PM","10:30 PM","Teen CLICKS - Meet & Greet","Teens 12-17",["TEENS"],"12-17","ADT (Teens)",[],"Michigan AB",0,"","","",0,"Theatre style / Round table / screen",0,0],
+["s4","Wed",1290,1410,"9:30 PM","11:30 PM","ADYA Social Time","Young Adults 18-39",["ADYA"],"18+ and 21+","ADYA",["21+"],"Chicago Ballroom 8 & 9",0,"","","",0,"Theatre style / Round table / screen",0,0],
+["s5","Wed",1320,1410,"10:00 PM","11:30 PM","CORA - Open Forum","Adults 40+",["ADULTS"],"All","CORA",[],"Chicago Ballroom 10",0,"","","",0,"Theater style / screen",0,0],
+["s6","Thu",480,660,"8:00 AM","11:00 AM","Hospitality Suite (Breakfast)","All ages",["ALL"],"All","All",[],"Sheraton Ballrooms 1–3",0,"","","",0,"Round Tables",0,0],
+["s7","Thu",480,660,"8:00 AM","11:00 AM","Registration","All ages",["ALL"],"All","All",[],"Registration desk",0,"","","",0,"Main entrance - Registration desk",0,0],
+["s8","Thu",570,630,"9:30 AM","10:30 AM","Ladies Fitness - Yoga","Adults 40+",["ADULTS"],"Ladies","Fitness",["Ladies"],"Superior AB",0,"","","",0,"Instructor: Maha",0,0],
+["s9","Thu",570,720,"9:30 AM","12:00 PM","Scavenger Hunt","Teens 12-17",["TEENS"],"12-17","ADT (Teens)",[],"Offsite Outing",1,"Chicago Downtown Outing (2 groups: 12–14 & 15–17)","Hotel Main Lobby","9:30 AM meetup · departs 10:00 AM",0,"Lobby meet 9:30, leave hotel by 10:00 · 2 age groups - signup sheet",0,0],
+["s10","Thu",630,690,"10:30 AM","11:30 AM","ADYA Yoga","Young Adults 18-39",["ADYA"],"18+ and 21+","Fitness",["21+"],"Superior AB",0,"","","",0,"Instructor: Omar Arbid",0,0],
+["s12","Thu",630,750,"10:30 AM","12:30 PM","Druze Market","All ages",["ALL"],"All","All",[],"Columbus AB",0,"","","",0,"9 total vendor tables",0,0],
+["s11","Thu",630,690,"10:30 AM","11:30 AM","Kids Fitness Class","Kids 4-8 & 9-11",["KIDS"],"4-8 & 9-11","Fitness",[],"Wrigleyville",0,"","","",0,"Instructor: Nassab",0,0],
+["s14","Thu",720,825,"12:00 PM","1:45 PM","ADYA Social Icebreaker","Young Adults 18-39",["ADYA"],"18+ and 21+","ADYA",["21+"],"Chicago Ballroom 8 & 9",0,"","","",0,"Theatre style / Round table",0,0],
+["s13","Thu",720,780,"12:00 PM","1:00 PM","CORA Session","Kids 4-8 & 9-11",["KIDS"],"4-8 & 9-11","CORA",[],"Chicago Ballroom 10",0,"","","",0,"Theater style",0,0],
+["s15","Thu",720,1020,"12:00 PM","5:00 PM","NFL","All ages",["ALL"],"All","All",[],"Chi Bar",0,"","","",0,"Set up by the hotel",0,0],
+["s16","Thu",780,840,"1:00 PM","2:00 PM","CORA Session","Teens 12-17",["TEENS"],"12-17","CORA",[],"Chicago Ballroom 10",0,"","","",0,"Theater style",0,0],
+["s17","Thu",780,900,"1:00 PM","3:00 PM","Kids Activity: Magician","Kids 4-8 & 9-11",["KIDS"],"4-8","Kids",[],"Gold Coast",0,"","","",0,"1 babysitter · 6 Round Tables",0,0],
+["s18","Thu",780,900,"1:00 PM","3:00 PM","Kids Activity: Pool Time","Kids 4-8 & 9-11",["KIDS"],"9-11","Kids",[],"Hotel Pool",0,"","","",0,"3 lifeguards on duty",0,0],
+["s19","Thu",780,900,"1:00 PM","3:00 PM","Ladies Luncheon","Adults 40+",["ADULTS"],"Ladies","Ladies",["Ladies"],"Sheraton Ballrooms 4–5",0,"","","",0,"Music and round tables",0,0],
+["s20","Thu",780,900,"1:00 PM","3:00 PM","Men's Cards & Backgammon Tournament + Zagal Time","Adults 40+",["ADULTS"],"Men","Adults",["Men"],"Sheraton Ballroom 3",0,"","","",0,"Round Tables",0,0],
+["s21","Thu",780,900,"1:00 PM","3:00 PM","Story Time (under 4)","Baby (0-3)",["BABY"],"under 4","Baby",[],"Pullman",0,"","","",0,"2 babysitters · open play space",0,0],
+["s23","Thu",840,930,"2:00 PM","3:30 PM","CORA Session","Young Adults 18-39",["ADYA"],"ADYA","CORA",[],"Chicago Ballroom 8 & 9",0,"","","",0,"Theater style",0,0],
+["s22","Thu",840,900,"2:00 PM","3:00 PM","Teen Karaoke or lunch time","Teens 12-17",["TEENS"],"12-17","ADT (Teens)",[],"Michigan AB",0,"","","",0,"Theatre style / Round table",0,0],
+["s25","Thu",960,1050,"4:00 PM","5:30 PM","CORA Session","Adults 40+",["ADULTS"],"All","CORA",[],"Chicago Ballroom 10",0,"","","",0,"Theatre style / Round table",0,0],
+["s26","Thu",960,1080,"4:00 PM","6:00 PM","Maté Time","All ages",["ALL"],"All","Adults",[],"Sheraton Ballrooms 1–3",0,"","","",0,"Hospitality Suite",0,0],
+["s27","Thu",960,1080,"4:00 PM","6:00 PM","Registration","All ages",["ALL"],"All","All",[],"Registration desk",0,"","","",0,"",0,0],
+["s24","Thu",960,1020,"4:00 PM","5:00 PM","Teens Fitness Cardio","Teens 12-17",["TEENS"],"12-17","Fitness",[],"Superior AB",0,"","","",0,"Instructor: Nassab",0,0],
+["s28","Thu",990,1080,"4:30 PM","6:00 PM","Kids games time","Kids 4-8 & 9-11",["KIDS"],"4-8 & 9-11","Kids",[],"Gold Coast",0,"","","",0,"6 Round Tables",0,0],
+["s29","Thu",1080,1170,"6:00 PM","7:30 PM","ADYA 30+ Mixer","Young Adults 18-39",["ADYA"],"30+","ADYA",["30+"],"Fountainview",0,"","","",0,"Hotel bar/restaurant",0,0],
+["s30","Thu",1140,1440,"7:00 PM","12:00 AM","Babysitting","Baby (0-3)",["BABY"],"under 4","Baby",[],"Pullman",0,"","","",0,"Babysitting room",0,0],
+["s31","Thu",1140,1440,"7:00 PM","12:00 AM","Thanksgiving Dinner - Oriental/Tarab Evening","All ages",["ALL"],"all","All",[],"Sheraton Chicago Ballrooms 4–7",0,"","","",0,"Round Tables",0,0],
+["s32","Thu",1320,1440,"10:00 PM","12:00 AM","ADYA Social Time","Young Adults 18-39",["ADYA"],"18+ and 21+","ADYA",["21+"],"Chicago Ballroom 8 & 9",0,"","","",0,"Theatre style / Round table / screen",0,0],
+["s35","Thu",1320,1410,"10:00 PM","11:30 PM","CORA - Open Forum","All ages",["ALL"],"All","CORA",[],"Chicago Ballroom 10",0,"","","",0,"Theater style",0,0],
+["s33","Thu",1320,1440,"10:00 PM","12:00 AM","Kids time - optional","Kids 4-8 & 9-11",["KIDS"],"4-8 & 9-11","Kids",[],"Gold Coast",0,"","","",0,"6 Round Tables - babysitting",0,0],
+["s34","Thu",1320,1440,"10:00 PM","12:00 AM","Teens free time - optional","Teens 12-17",["TEENS"],"12-17","ADT (Teens)",[],"Michigan AB",0,"","","",0,"Theatre style / Round table",0,0],
+["s36","Thu",1440,1560,"12:00 AM","2:00 AM","Hospitality Suite (Social time and Light Late Night Dinner)","All ages",["ALL"],"All","All",[],"Sheraton Ballrooms 1–3",0,"","","",0,"Round Tables · Late night Thu",1,0],
+["s37","Fri",480,660,"8:00 AM","11:00 AM","Hospitality Suite (Breakfast)","All ages",["ALL"],"All","All",[],"Sheraton Ballrooms 1–3",0,"","","",0,"Round Tables",0,0],
+["s38","Fri",540,660,"9:00 AM","11:00 AM","Registration","All ages",["ALL"],"All","All",[],"Registration desk",0,"","","",0,"Reg committee · Lobby",0,0],
+["s39","Fri",600,660,"10:00 AM","11:00 AM","CORA Session","Kids 4-8 & 9-11",["KIDS"],"4-8 & 9-11","CORA",[],"Chicago Ballroom 10",0,"","","",0,"Round Tables",0,0],
+["s40","Fri",600,690,"10:00 AM","11:30 AM","Teen Hotel Pool Meet-up","Teens 12-17",["TEENS"],"12-14","ADT (Teens)",[],"Hotel Pool",0,"","","",0,"Pool",0,0],
+["s41","Fri",600,690,"10:00 AM","11:30 AM","Teen Networking Session (Identity, Careers & College)","Teens 12-17",["TEENS"],"15-17","ADT (Teens)",[],"Michigan AB",0,"","","",0,"Lead: Maha",0,0],
+["s43","Fri",630,810,"10:30 AM","1:30 PM","ADYA Olympics","Young Adults 18-39",["ADYA"],"All ADYA","ADYA",[],"Offsite Outing",1,"Offsite Sports Facility","Hotel Main Lobby","Bus departs 10:30 AM sharp",0,"First-come, first-served pre-registration with auto-confirm waitlist.",0,1],
+["s42","Fri",630,750,"10:30 AM","12:30 PM","Druze Market","All ages",["ALL"],"All","Adults",[],"Columbus AB",0,"","","",0,"Vendor tables",0,0],
+["s44","Fri",690,750,"11:30 AM","12:30 PM","Ladies Fitness - Cardio/Bellydance and Zumba","Adults 40+",["ADULTS"],"Ladies","Fitness",["Ladies"],"Superior AB",0,"","","",0,"Instructor: Nassab",0,0],
+["s45","Fri",720,780,"12:00 PM","1:00 PM","CORA Session","Teens 12-17",["TEENS"],"12-17","CORA",[],"Chicago Ballroom 10",0,"","","",0,"Theatre style / Round table",0,0],
+["s46","Fri",720,810,"12:00 PM","1:30 PM","Kids Craft/Painting","Kids 4-8 & 9-11",["KIDS"],"4-8 & 9-11","Kids",[],"Gold Coast",0,"","","",0,"Kids room",0,0],
+["s47","Fri",810,900,"1:30 PM","3:00 PM","CORA Session","Adults 40+",["ADULTS"],"Adults","CORA",[],"Chicago Ballroom 10",0,"","","",0,"",0,0],
+["s48","Fri",810,930,"1:30 PM","3:30 PM","Kids Bowling","Kids 4-8 & 9-11",["KIDS"],"9-11","Kids",[],"Offsite Outing",1,"Offsite Bowling Alley","Hotel Main Lobby","Meet 15 min prior",0,"Ages 9–11 outing",0,0],
+["s49","Fri",810,930,"1:30 PM","3:30 PM","Kids Glow in the dark party","Kids 4-8 & 9-11",["KIDS"],"4-8","Kids",[],"Gold Coast",0,"","","",0,"Kids room · Ages 4–8",0,0],
+["s50","Fri",810,990,"1:30 PM","4:30 PM","Teen Olympics","Teens 12-17",["TEENS"],"12-17","ADT (Teens)",[],"Offsite Outing",1,"Offsite Sports Facility","Hotel Main Lobby","Bus departs 1:30 PM sharp",0,"First-come, first-served pre-registration with auto-confirm waitlist.",0,1],
+["s51","Fri",840,900,"2:00 PM","3:00 PM","Druze X","Adults & Young Adults",["ADYA","ADULTS"],"Adults/ADYA","Adults",[],"Chicago Ballroom 8 & 9",0,"","","",0,"Theatre style / Round table",0,0],
+["s52","Fri",900,1080,"3:00 PM","6:00 PM","Ladies Maté Time/Painting","Adults 40+",["ADULTS"],"Adults","Adults",["Ladies"],"Sheraton Ballrooms 1–2",0,"","","",0,"Hospitality Suite",0,0],
+["s53","Fri",900,1080,"3:00 PM","6:00 PM","Men's Cards & Backgammon Tournament","Adults 40+",["ADULTS"],"Adults","Adults",["Men"],"Sheraton Ballroom 3",0,"","","",0,"Hospitality Suite",0,0],
+["s54","Fri",930,1020,"3:30 PM","5:00 PM","CORA Session","Young Adults 18-39",["ADYA"],"ADYA","CORA",[],"Chicago Ballroom 8 & 9",0,"","","",0,"ADYA room",0,0],
+["s55","Fri",960,1080,"4:00 PM","6:00 PM","Registration","All ages",["ALL"],"All","All",[],"Registration desk",0,"","","",0,"Lobby",0,0],
+["s56","Fri",990,1050,"4:30 PM","5:30 PM","ADF meeting","All ages",["ALL"],"All","Adults",[],"Chicago Ballroom 10",0,"","","",0,"",0,0],
+["s57","Fri",1020,1080,"5:00 PM","6:00 PM","Teen Post-Olympics Downtime (games/movie)","Teens 12-17",["TEENS"],"12-17","ADT (Teens)",[],"Michigan AB",0,"","","",0,"Teens room",0,0],
+["s58","Fri",1080,1170,"6:00 PM","7:30 PM","ADYA 30+","Young Adults 18-39",["ADYA"],"30+","ADYA",["30+"],"Fountainview",0,"","","",0,"Hotel bar/restaurant",0,0],
+["s59","Fri",1140,1440,"7:00 PM","12:00 AM","Babysitting","Baby (0-3)",["BABY"],"under 4","Baby",[],"Pullman",0,"","","",0,"Babysitting room",0,0],
+["s64","Fri",1140,1155,"7:00 PM","7:15 PM","CORA Devotional","Adults 40+",["ADULTS"],"All","CORA",[],"Chicago Ballroom 10",0,"","","",0,"",0,0],
+["s60","Fri",1140,1440,"7:00 PM","12:00 AM","Friday Night live performance Shadi Saleh/DJ Omar","Adults 40+",["ADULTS"],"Adults","Adults",[],"Sheraton Chicago Ballrooms 4–7",0,"","","",0,"Main ballroom",0,0],
+["s61","Fri",1140,1440,"7:00 PM","12:00 AM","Kids dinner and Movie time","Kids 4-8 & 9-11",["KIDS"],"4-8 & 9-11","Kids",[],"Gold Coast",0,"","","",0,"Kids room",0,0],
+["s62","Fri",1140,1440,"7:00 PM","12:00 AM","Teen Dinner (designated room)","Teens 12-17",["TEENS"],"12-17","ADT (Teens)",[],"Michigan AB",0,"","","",0,"Fountainview after dinner · Designated room",0,0],
+["s63","Fri",1140,1560,"7:00 PM","2:00 AM","Young Adults Night Out (YANO)","Young Adults 18-39",["ADYA"],"ADYA","ADYA",[],"Offsite Outing",1,"Al Hamra Restaurant","Hotel Main Lobby","Evening departure",0,"Offsite at Al Hamra Restaurant",0,0],
+["s65","Fri",1320,1410,"10:00 PM","11:30 PM","CORA - Open Forum","Adults 40+",["ADULTS"],"All","CORA",[],"Chicago Ballroom 10",0,"","","",0,"CORA",0,0],
+["s66","Fri",1440,1560,"12:00 AM","2:00 AM","Hospitality Suite (Social time and Light Late Night Dinner)","All ages",["ALL"],"All","All",[],"Sheraton Ballrooms 1–3",0,"","","",0,"Hospitality Suite · Late night Fri",1,0],
+["s67","Sat",480,660,"8:00 AM","11:00 AM","Hospitality Suite (Breakfast)","All ages",["ALL"],"All","Adults",[],"Sheraton Ballrooms 1–3",0,"","","",0,"Hospitality Suite",0,0],
+["s69","Sat",600,690,"10:00 AM","11:30 AM","Kids Talent Show","Kids 4-8 & 9-11",["KIDS"],"4-8 & 9-11","Kids",[],"Gold Coast",0,"","","",0,"Round tables",0,0],
+["s68","Sat",600,660,"10:00 AM","11:00 AM","Registration","All ages",["ALL"],"All","All",[],"Registration desk",0,"","","",0,"Reg committee · Lobby",0,0],
+["s70","Sat",630,720,"10:30 AM","12:00 PM","CORA Session","Adults 40+",["ADULTS"],"All","CORA",[],"Chicago Ballroom 10",0,"","","",0,"Theatre style",0,0],
+["s72","Sat",630,750,"10:30 AM","12:30 PM","Druze Market","All ages",["ALL"],"All","Adults",[],"Columbus AB",0,"","","",0,"Vendor tables",0,0],
+["s71","Sat",630,720,"10:30 AM","12:00 PM","Teen T-Shirt Keepsakes","Teens 12-17",["TEENS"],"12-17","ADT (Teens)",[],"Michigan AB",0,"","","",0,"Theatre style / Round table",0,0],
+["s73","Sat",660,720,"11:00 AM","12:00 PM","ADYA Self defense class","Young Adults 18-39",["ADYA"],"18+ and 21+","Fitness",["21+"],"Superior AB",0,"","","",0,"",0,0],
+["s74","Sat",720,840,"12:00 PM","2:00 PM","ADYA Social - outing","Young Adults 18-39",["ADYA"],"All","ADYA",[],"Offsite Outing",1,"Millennium Park Skating Rink (below The Bean)","Hotel Main Lobby","12:00 PM group departure",1,"Millennium Park (rink below The Bean) · Priced separately",0,0],
+["s75","Sat",720,960,"12:00 PM","4:00 PM","Family Outing","All ages",["ALL"],"All","All",[],"Offsite Outing",1,"Christkindlmarket (Daley Plaza)","Hotel Main Lobby","12:00 PM group walk",0,"Christkindlmarket outing for all ages",0,0],
+["s76","Sat",900,1080,"3:00 PM","6:00 PM","Ladies Maté Time/Hinneh time - Mixed games","Adults 40+",["ADULTS"],"All","Adults",["Ladies"],"Sheraton Ballrooms 1–3",0,"","","",0,"Hospitality Suite",0,0],
+["s77","Sat",900,1080,"3:00 PM","6:00 PM","Men's Cards & Backgammon - Mixed games","Adults 40+",["ADULTS"],"All","Adults",["Men"],"Sheraton Ballrooms 1–3",0,"","","",0,"Hospitality Suite",0,0],
+["s79","Sat",960,1020,"4:00 PM","5:00 PM","Adults AI Session","All ages",["ALL"],"All","Adults",[],"Chicago Ballroom 8 & 9",0,"","","",0,"Theatre style / Round table",0,0],
+["s78","Sat",960,1050,"4:00 PM","5:30 PM","CORA Session","Adults 40+",["ADULTS"],"All","CORA",[],"Chicago Ballroom 10",0,"","","",0,"Theatre style",0,0],
+["s80","Sat",960,1080,"4:00 PM","6:00 PM","Teen free time & Games","Teens 12-17",["TEENS"],"12-17","ADT (Teens)",[],"Michigan AB",0,"","","",0,"Theatre style / Round table",0,0],
+["s81","Sat",1020,1080,"5:00 PM","6:00 PM","Ladies Book Signing","Adults 40+",["ADULTS"],"All","Adults",["Ladies"],"Wrigleyville",0,"","","",0,"Theatre style",0,0],
+["s82","Sat",1080,1170,"6:00 PM","7:30 PM","ADYA 30+","Young Adults 18-39",["ADYA"],"30+","ADYA",["30+"],"Fountainview",0,"","","",0,"Hotel bar/restaurant",0,0],
+["s83","Sat",1140,1440,"7:00 PM","12:00 AM","Babysitting","Baby (0-3)",["BABY"],"under 4","Baby",[],"Pullman",0,"","","",0,"Babysitting room",0,0],
+["s86","Sat",1140,1155,"7:00 PM","7:15 PM","CORA Devotional","Adults 40+",["ADULTS"],"All","CORA",[],"Chicago Ballroom 10",0,"","","",0,"Theatre style",0,0],
+["s84","Sat",1140,1440,"7:00 PM","12:00 AM","Kids Dinner with Karaoke","Kids 4-8 & 9-11",["KIDS"],"4-8 & 9-11","Kids",[],"Gold Coast",0,"","","",0,"Round tables",0,0],
+["s85","Sat",1140,1440,"7:00 PM","12:00 AM","SAT Gala evening with Live Performance Fadi Harb/ DJ Omar","Adults 40+",["ADULTS"],"Adults","Adults",[],"Sheraton Chicago Ballrooms 4–7",0,"","","",0,"Gala night",0,0],
+["s87","Sat",1200,1440,"8:00 PM","12:00 AM","Teen Party & Dinner","Teens 12-17",["TEENS"],"12-17","ADT (Teens)",[],"Michigan AB",0,"","","",0,"Fountainview - DJ time at 9 PM · Designated room",0,0],
+["s88","Sat",1320,1410,"10:00 PM","11:30 PM","CORA - Open Forum","Adults 40+",["ADULTS"],"All","CORA",[],"Chicago Ballroom 10",0,"","","",0,"Theatre style",0,0],
+["s89","Sat",1440,1560,"12:00 AM","2:00 AM","ADYA Social Time","Young Adults 18-39",["ADYA"],"18+ and 21+","ADYA",["21+"],"Chicago Ballroom 8 & 9",0,"","","",0,"Theatre style / Round table / screen · Late night Sat",1,0],
+["s90","Sat",1440,1560,"12:00 AM","2:00 AM","Hospitality Suite (Social time and Light Late Night Dinner)","All ages",["ALL"],"All","All",[],"Sheraton Ballrooms 1–3",0,"","","",0,"Hospitality Suite · Late night Sat",1,0],
+["s91","Sun",480,660,"8:00 AM","11:00 AM","Hospitality Suite (Breakfast)","All ages",["ALL"],"All","Adults",[],"Sheraton Ballrooms 1–3",0,"","","",0,"Hospitality Suite",0,0]
+];
+
+const SESSIONS = RAW_SESSIONS.map(r => ({
+  id: r[0], day: r[1], startMin: r[2], endMin: r[3], startLabel: r[4], endLabel: r[5],
+  title: r[6], ageGroup: r[7], ageCodes: r[8], subAge: r[9], category: r[10],
+  modifiers: r[11], room: r[12], isOffsite: !!r[13], venueDetail: r[14],
+  meetupPoint: r[15], departureTime: r[16], pricedSeparately: !!r[17],
+  notes: r[18], isLateNight: !!r[19], isCommon: r[8].includes('ALL'),
+  fcfsDefault: !!r[20]
+}));
+
+const DAYS = [
+  { key: 'Wed', label: 'Wed', date: 'Nov 25' },
+  { key: 'Thu', label: 'Thu', date: 'Nov 26' },
+  { key: 'Fri', label: 'Fri', date: 'Nov 27' },
+  { key: 'Sat', label: 'Sat', date: 'Nov 28' },
+  { key: 'Sun', label: 'Sun', date: 'Nov 29' },
+];
+
+const CAT_COLOR = {
+  'All': 'var(--chart-1)',
+  'CORA': 'var(--chart-2)',
+  'Fitness': 'var(--chart-3)',
+  'Kids': 'var(--chart-5)',
+  'ADT (Teens)': 'var(--chart-4)',
+  'ADYA': 'var(--primary)',
+  'Adults': 'var(--chart-1)',
+  'Ladies': 'var(--chart-6)',
+  'Baby': 'var(--chart-5)',
+};
+
+const FAMILY = [
+  { id: 'layla', name: 'Layla Haddad', first: 'Layla', age: 44, ageCode: 'ADULTS', subGroup: 'Adults 40+', email: 'haddad.family@example.com', sharedEmail: true, role: 'parent', color: 'var(--chart-1)' },
+  { id: 'tariq', name: 'Tariq Haddad', first: 'Tariq', age: 46, ageCode: 'ADULTS', subGroup: 'Adults 40+', email: 'haddad.family@example.com', sharedEmail: true, role: 'parent', color: 'var(--chart-2)' },
+  { id: 'rami',  name: 'Rami Haddad',  first: 'Rami',  age: 22, ageCode: 'ADYA',   subGroup: 'ADYA 18–39', email: 'rami.haddad@example.com',   sharedEmail: false, role: 'self',   color: 'var(--chart-3)' },
+  { id: 'maya',  name: 'Maya Haddad',  first: 'Maya',  age: 15, ageCode: 'TEENS',  subGroup: 'Teens 15–17', email: 'maya.haddad@example.com',  sharedEmail: false, role: 'self',   color: 'var(--chart-4)' },
+  { id: 'sami',  name: 'Sami Haddad',  first: 'Sami',  age: 9,  ageCode: 'KIDS',   subGroup: 'Kids 9–11',  email: 'haddad.family@example.com', sharedEmail: true,  role: 'child',  color: 'var(--chart-5)' },
+  { id: 'noor',  name: 'Noor Haddad',  first: 'Noor',  age: 6,  ageCode: 'KIDS',   subGroup: 'Kids 4–8',   email: 'haddad.family@example.com', sharedEmail: true,  role: 'child',  color: 'var(--chart-6)' },
+];
+
+const OTHER_ATTENDEES = [
+  { id: 'ext1', name: 'Nadia Karam', age: 24, email: 'nadia.k@example.com' },
+  { id: 'ext2', name: 'Ziad Nassar', age: 26, email: 'ziad.n@example.com' },
+  { id: 'ext3', name: 'Tala Mansour', age: 21, email: 'tala.m@example.com' },
+  { id: 'ext4', name: 'Fadi Khoury', age: 28, email: 'fadi.k@example.com' },
+  { id: 'ext5', name: 'Lina Salameh', age: 16, email: 'lina.s@example.com' },
+  { id: 'ext6', name: 'Omar Darwish', age: 14, email: 'omar.d@example.com' },
+  { id: 'ext7', name: 'Yasmin Farah', age: 15, email: 'yasmin.f@example.com' },
+  { id: 'ext8', name: 'Karim Azar', age: 17, email: 'karim.a@example.com' },
+  { id: 'ext9', name: 'Dina Harb', age: 13, email: 'dina.h@example.com' },
+];
+
+const ATTENDEE_MAP = Object.fromEntries([...FAMILY, ...OTHER_ATTENDEES].map(a => [a.id, a]));
+
+const state = {
+  activeProfile: 'layla',
+  activeTab: 'home',
+  selectedDay: 'Fri',
+  programView: 'timeline', // 'timeline' | 'agenda'
+  simClockDay: 'Fri',
+  simClockMin: 600, // 10:00 AM CST
+  familyDay: 'Fri',
+  familyView: 'grid', // 'grid' | 'time'
+  scheduleDay: 'All',
+  eligibleOnly: false,
+  categoryFilter: 'All',
+  offsiteOnly: false,
+  fcfsOnly: false,
+  search: '',
+  textSize: 'md', // 'sm' | 'md' (default, prior A+) | 'lg'
+  palette: 'balanced', // 'light' | 'balanced' | 'dark'
+  profileMenuOpen: false,
+  selectedRoom: null,
+  modalPhotoIdx: 0,
+  readMessageIds: new Set(['m1']),
+  dismissedUrgentIds: new Set(),
+
+  bookmarks: {
+    layla: new Set(['s2','s6','s12','s19','s31','s37','s42','s44','s51','s52','s60','s75','s79','s85']),
+    tariq: new Set(['s2','s6','s12','s20','s31','s37','s42','s51','s53','s60','s75','s79','s85']),
+    rami:  new Set(['s2','s4','s10','s14','s23','s31','s51','s54','s63','s74','s89']),
+    maya:  new Set(['s2','s3','s9','s16','s22','s31','s41','s45','s57','s62','s71','s87']),
+    sami:  new Set(['s2','s11','s13','s18','s28','s31','s39','s46','s48','s61','s69','s75','s84']),
+    noor:  new Set(['s2','s11','s13','s17','s28','s31','s39','s46','s49','s61','s69','s75','s84']),
+  },
+
+  activityConfigs: {
+    s43: {
+      enabled: true, maxSpots: 4, allowParentGuardian: false, parentCountsTowardCap: false,
+      confirmed: [
+        { attendeeId: 'ext1', isParent: false, ts: 100 },
+        { attendeeId: 'ext2', isParent: false, ts: 101 },
+        { attendeeId: 'rami', isParent: false, ts: 102 },
+      ],
+      waitlist: []
+    },
+    s50: {
+      enabled: true, maxSpots: 4, allowParentGuardian: false, parentCountsTowardCap: false,
+      confirmed: [
+        { attendeeId: 'ext5', isParent: false, ts: 200 },
+        { attendeeId: 'ext6', isParent: false, ts: 201 },
+        { attendeeId: 'ext7', isParent: false, ts: 202 },
+        { attendeeId: 'ext8', isParent: false, ts: 203 },
+      ],
+      waitlist: [
+        { attendeeId: 'maya', isParent: false, ts: 204 },
+        { attendeeId: 'ext9', isParent: false, ts: 205 },
+      ]
+    }
+  },
+
+  messages: [
+    {
+      id: 'm1',
+      title: 'Welcome to ADS Chicago 2026!',
+      body: 'Registration opens Wednesday at 3:00 PM at the Main Lobby desk. Late-night Hospitality Suite (12:00 AM–2:00 AM) stays grouped under the night it belongs to.',
+      priority: 'standard', targetType: 'all', targetValue: 'All Attendees', sentAt: 'Wed 2:00 PM',
+      dedupNote: '1 consolidated email sent to haddad.family@example.com for Layla, Tariq, Sami & Noor.'
+    },
+    {
+      id: 'm2',
+      title: 'Teen Olympics Bus Departure Reminder',
+      body: 'Please meet in the Hotel Main Lobby 10 minutes before the 1:30 PM departure. Confirmed athletes and waitlisted teens will be notified immediately if a spot opens.',
+      priority: 'urgent', targetType: 'parents_and_group', targetValue: 'TEENS', sentAt: 'Fri 9:45 AM',
+      dedupNote: 'Reached Maya + Parents of Teens.'
+    },
+    {
+      id: 'm3',
+      title: 'Kids 4–8 & 9–11 Afternoon Split Today',
+      body: 'At 1:30 PM, Kids 4–8 stay in Gold Coast for the Glow in the Dark Party while Kids 9–11 head to the lobby for Bowling.',
+      priority: 'standard', targetType: 'parents_of_age', targetValue: 'KIDS', sentAt: 'Fri 9:15 AM',
+      dedupNote: '1 consolidated email sent to haddad.family@example.com for Sami (9) & Noor (6).'
+    }
+  ],
+
+  adminSubTab: 'fcfs',
+  adminSelectedFcfsId: 's50',
+  modalSessionId: null,
+};
+
+let seqTs = 1000;
+
+const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const isAdmin = () => state.activeProfile === 'admin';
+const getActivePerson = () => FAMILY.find(p => p.id === state.activeProfile) || FAMILY[0];
+const canManageChild = (actor, target) => !!actor && !!target && (actor.id === target.id || (actor.role === 'parent' && target.age < 13));
+const getFcfsConfig = id => state.activityConfigs[id] || null;
+const getSpotsUsed = cfg => cfg ? cfg.confirmed.filter(e => !e.isParent || cfg.parentCountsTowardCap).length : 0;
+
+function isPersonEligible(person, s) {
+  if (s.isCommon || s.ageCodes.includes('ALL')) return true;
+  if (!s.ageCodes.includes(person.ageCode)) return false;
+  if (person.ageCode === 'KIDS') {
+    if (s.subAge === '4-8' && person.age > 8) return false;
+    if (s.subAge === '9-11' && person.age < 9) return false;
+  }
+  if (person.ageCode === 'TEENS') {
+    if (s.subAge === '12-14' && person.age > 14) return false;
+    if (s.subAge === '15-17' && person.age < 15) return false;
+  }
+  if (s.subAge === '30+' && person.age < 30) return false;
+  return true;
+}
+
+function getPersonFcfsStatus(sessionId, personId) {
+  const cfg = getFcfsConfig(sessionId);
+  if (!cfg || !cfg.enabled) return null;
+  if (cfg.confirmed.some(e => e.attendeeId === personId)) return { status: 'confirmed' };
+  const wlIdx = cfg.waitlist.findIndex(e => e.attendeeId === personId);
+  if (wlIdx >= 0) return { status: 'waitlisted', position: wlIdx + 1 };
+  const used = getSpotsUsed(cfg);
+  return { status: used < cfg.maxSpots ? 'open' : 'full', spotsLeft: Math.max(0, cfg.maxSpots - used) };
+}
+
+function getPersonScheduleIds(personId) {
+  const ids = new Set(state.bookmarks[personId] || []);
+  for (const [sid, cfg] of Object.entries(state.activityConfigs)) {
+    if (!cfg.enabled) continue;
+    if (cfg.confirmed.some(e => e.attendeeId === personId) || cfg.waitlist.some(e => e.attendeeId === personId)) ids.add(sid);
+  }
+  return ids;
+}
+
+function getConflicts(personId, targetSession) {
+  const ids = getPersonScheduleIds(personId);
+  const out = [];
+  for (const id of ids) {
+    if (id === targetSession.id) continue;
+    const s = SESSIONS.find(x => x.id === id);
+    if (!s || s.day !== targetSession.day) continue;
+    if (Math.max(s.startMin, targetSession.startMin) < Math.min(s.endMin, targetSession.endMin)) out.push(s);
+  }
+  return out;
+}
+
+function showToast(title, body, tone = 'default', action = null) {
+  const stack = document.getElementById('toastStack');
+  const el = document.createElement('div');
+  const accent = tone === 'success' ? 'var(--success)' : tone === 'warning' ? 'var(--warning)' : tone === 'error' ? 'var(--error)' : 'var(--primary)';
+  el.className = 'pointer-events-auto toast-in bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-xl px-4 py-3 text-xs flex items-center justify-between gap-3';
+  el.style.borderLeft = `4px solid ${accent}`;
+  const dismiss = () => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(6px)';
+    el.style.transition = 'all 0.22s ease';
+    setTimeout(() => el.remove(), 240);
+  };
+  el.innerHTML = `<div class="min-w-0 flex-1"><div class="font-semibold text-[var(--foreground)]">${esc(title)}</div><div class="text-[var(--muted-foreground)] mt-0.5 leading-snug">${esc(body)}</div></div>`;
+  if (action && action.label && typeof action.onClick === 'function') {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = action.label;
+    btn.className = 'px-2.5 py-1 rounded-lg tint-primary font-bold text-xs shrink-0 hover:opacity-85 transition border tint-primary-border';
+    btn.onclick = () => {
+      action.onClick();
+      dismiss();
+    };
+    el.appendChild(btn);
+  }
+  stack.appendChild(el);
+  setTimeout(dismiss, action ? 6200 : 4200);
+}
+
+const bookmarkHistory = [];
+
+function applyBookmarkChange(sessionId, targetId, save) {
+  const set = state.bookmarks[targetId];
+  if (!set) return;
+  if (save) set.add(sessionId);
+  else set.delete(sessionId);
+}
+
+function undoBookmarkEntry(entryId) {
+  const idx = entryId !== undefined
+    ? bookmarkHistory.findIndex(e => e.id === entryId)
+    : bookmarkHistory.length - 1;
+  if (idx < 0) return;
+  const [entry] = bookmarkHistory.splice(idx, 1);
+  applyBookmarkChange(entry.sessionId, entry.personId, entry.prevSaved);
+  showToast(
+    entry.prevSaved ? 'Bookmark restored' : 'Bookmark undone',
+    `${entry.personFirst}: ${entry.title}`,
+    'default'
+  );
+  renderAll();
+  if (state.modalSessionId) renderModal(state.modalSessionId);
+}
+
+document.addEventListener('keydown', (e) => {
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+    if (bookmarkHistory.length > 0) {
+      e.preventDefault();
+      undoBookmarkEntry();
+    }
+  }
+});
+
+function applyTextSize() {
+  document.body.classList.remove('text-size-md', 'text-size-lg');
+  if (state.textSize === 'md') document.body.classList.add('text-size-md');
+  else if (state.textSize === 'lg') document.body.classList.add('text-size-lg');
+  document.querySelectorAll('#textSizeControl button[data-ts]').forEach(btn => {
+    const active = btn.getAttribute('data-ts') === state.textSize;
+    btn.className = active
+      ? 'h-full px-2 rounded-md text-xs font-bold transition nav-pill-active'
+      : 'h-full px-2 rounded-md text-xs font-semibold transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+}
+
+function setTextSize(size) {
+  if (!['sm', 'md', 'lg'].includes(size)) return;
+  state.textSize = size;
+  applyTextSize();
+}
+
+function applyBrandPalette() {
+  document.body.classList.remove('theme-light', 'theme-balanced', 'theme-dark');
+  document.body.classList.add(`theme-${state.palette}`);
+  document.querySelectorAll('#paletteControl button[data-theme]').forEach(btn => {
+    const active = btn.getAttribute('data-theme') === state.palette;
+    btn.className = active
+      ? 'h-full px-2 rounded-md text-xs font-bold transition nav-pill-active'
+      : 'h-full px-2 rounded-md text-xs font-semibold transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+}
+
+function setBrandPalette(next) {
+  if (!['light', 'balanced', 'dark'].includes(next) || next === state.palette) return;
+  state.palette = next;
+  applyBrandPalette();
+}
+
+function toggleProfileMenu(e) {
+  if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+  state.profileMenuOpen = !state.profileMenuOpen;
+  const menu = document.getElementById('profileMenu');
+  if (menu) menu.classList.toggle('hidden', !state.profileMenuOpen);
+  const btn = document.getElementById('profileMenuBtn');
+  if (btn) btn.setAttribute('aria-expanded', state.profileMenuOpen ? 'true' : 'false');
+  if (state.profileMenuOpen) window.scrollTo({ top: 0, behavior: 'auto' });
+}
+document.addEventListener('click', () => {
+  if (state.profileMenuOpen) {
+    state.profileMenuOpen = false;
+    const m = document.getElementById('profileMenu');
+    if (m) m.classList.add('hidden');
+  }
+});
+
+function switchProfile(val) {
+  state.activeProfile = val;
+  state.profileMenuOpen = false;
+  document.getElementById('profileMenu').classList.add('hidden');
+  if (val === 'admin') state.activeTab = 'admin';
+  else if (state.activeTab === 'admin') state.activeTab = 'home';
+  renderAll();
+  if (val === 'admin') showToast('Admin Console', 'Manage Activities, waitlists, and targeted broadcasts.');
+  else {
+    const p = getActivePerson();
+    showToast(`Viewing as ${p.name}`, `${p.subGroup}${p.sharedEmail ? ' · Shared email' : ''}`);
+  }
+}
+
+function setTab(tab) {
+  state.activeTab = tab;
+  state.modalSessionId = null;
+  if (tab === 'admin' && !isAdmin()) state.activeProfile = 'admin';
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleBookmark(sessionId, personId) {
+  const targetId = personId || getActivePerson().id;
+  const set = state.bookmarks[targetId];
+  const s = SESSIONS.find(x => x.id === sessionId);
+  const prevSaved = set.has(sessionId);
+  const entry = {
+    id: ++seqTs,
+    sessionId,
+    personId: targetId,
+    personFirst: ATTENDEE_MAP[targetId].first,
+    title: s.title,
+    prevSaved,
+  };
+  bookmarkHistory.push(entry);
+  if (bookmarkHistory.length > 25) bookmarkHistory.shift();
+
+  const undoAction = { label: 'Undo', onClick: () => undoBookmarkEntry(entry.id) };
+
+  if (prevSaved) {
+    set.delete(sessionId);
+    showToast('Removed from schedule', `${entry.personFirst}: ${s.title}`, 'default', undoAction);
+  } else {
+    const conflicts = getConflicts(targetId, s);
+    set.add(sessionId);
+    if (conflicts.length) {
+      showToast('Saved with time overlap', `Overlaps "${conflicts[0].title}" at ${conflicts[0].startLabel}.`, 'warning', undoAction);
+    } else {
+      showToast('Saved to schedule', `${entry.personFirst}: ${s.title}`, 'success', undoAction);
+    }
+  }
+  renderAll();
+  if (state.modalSessionId === sessionId) renderModal(sessionId);
+}
+
+function registerFcfs(sessionId, attendeeId, options = {}) {
+  const cfg = getFcfsConfig(sessionId);
+  const s = SESSIONS.find(x => x.id === sessionId);
+  if (!cfg || !cfg.enabled) return;
+  if (cfg.confirmed.some(e => e.attendeeId === attendeeId) || cfg.waitlist.some(e => e.attendeeId === attendeeId)) return;
+  const isParent = !!options.isParent;
+  const used = getSpotsUsed(cfg);
+  const person = ATTENDEE_MAP[attendeeId];
+
+  if (isParent && !cfg.parentCountsTowardCap) {
+    cfg.confirmed.push({ attendeeId, isParent: true, childId: options.childId || null, ts: ++seqTs });
+    showToast('Registered as parent', `${person.name} added without using a participant spot.`, 'success');
+  } else if (used < cfg.maxSpots) {
+    cfg.confirmed.push({ attendeeId, isParent, childId: options.childId || null, ts: ++seqTs });
+    showToast('Spot confirmed!', `${person.name} is registered for ${s.title}.`, 'success');
+  } else {
+    cfg.waitlist.push({ attendeeId, isParent, childId: options.childId || null, ts: ++seqTs });
+    showToast(`Waitlisted (#${cfg.waitlist.length})`, `${person.name} will auto-confirm if a spot opens.`, 'warning');
+  }
+  renderAll();
+  if (state.modalSessionId === sessionId) renderModal(sessionId);
+}
+
+function cancelFcfs(sessionId, attendeeId, byAdmin = false) {
+  const cfg = getFcfsConfig(sessionId);
+  const s = SESSIONS.find(x => x.id === sessionId);
+  if (!cfg) return;
+  const cIdx = cfg.confirmed.findIndex(e => e.attendeeId === attendeeId);
+  const wIdx = cfg.waitlist.findIndex(e => e.attendeeId === attendeeId);
+  const person = ATTENDEE_MAP[attendeeId];
+
+  if (cIdx >= 0) {
+    cfg.confirmed.splice(cIdx, 1);
+    cfg.confirmed = cfg.confirmed.filter(e => !(e.isParent && e.childId === attendeeId));
+    let promotedMsg = '';
+    while (getSpotsUsed(cfg) < cfg.maxSpots && cfg.waitlist.length > 0) {
+      const next = cfg.waitlist.shift();
+      cfg.confirmed.push({ ...next, promoted: true });
+      const promotedPerson = ATTENDEE_MAP[next.attendeeId];
+      promotedMsg = ` Auto-confirmed #1 waitlisted: ${promotedPerson.name}.`;
+      state.messages.unshift({
+        id: 'm' + (++seqTs),
+        title: `You're Confirmed! Spot Opened in ${s.title}`,
+        body: `${promotedPerson.name} was automatically promoted from the waitlist to Confirmed for ${s.title} (${s.day} ${s.startLabel}).`,
+        priority: 'urgent', targetType: 'person', targetValue: next.attendeeId, sentAt: 'Just now',
+        dedupNote: `Auto-confirm push + email sent to ${promotedPerson.email}.`
+      });
+    }
+    showToast(byAdmin ? `Removed ${person.name}` : 'Cancelled anytime', `Spot released.${promotedMsg}`, promotedMsg ? 'success' : 'default');
+  } else if (wIdx >= 0) {
+    cfg.waitlist.splice(wIdx, 1);
+    showToast('Left waitlist', `${person.name} removed from ${s.title}.`);
+  }
+  renderAll();
+  if (state.modalSessionId === sessionId) renderModal(sessionId);
+}
+
+function getMessagesForActiveProfile() {
+  if (isAdmin()) return state.messages;
+  const p = getActivePerson();
+  return state.messages.filter(m => {
+    if (m.targetType === 'all' || m.targetType === 'family') return true;
+    if (m.targetType === 'person') return m.targetValue === p.id || (p.role === 'parent' && ATTENDEE_MAP[m.targetValue]?.age < 13);
+    if (m.targetType === 'age_group') return p.ageCode === m.targetValue;
+    if (m.targetType === 'parents_of_age') return p.role === 'parent' && FAMILY.some(f => f.ageCode === m.targetValue);
+    if (m.targetType === 'parents_and_group') return p.ageCode === m.targetValue || (p.role === 'parent' && FAMILY.some(f => f.ageCode === m.targetValue));
+    if (m.targetType === 'fcfs_confirmed') return getFcfsConfig(m.targetValue)?.confirmed.some(e => e.attendeeId === p.id);
+    if (m.targetType === 'fcfs_waitlist') return getFcfsConfig(m.targetValue)?.waitlist.some(e => e.attendeeId === p.id);
+    return true;
+  });
+}
+
+function formatClockMin(m) {
+  const norm = ((m % 1440) + 1440) % 1440;
+  const h = Math.floor(norm / 60);
+  const mm = norm % 60;
+  const ap = h < 12 ? 'AM' : 'PM';
+  const hh = h % 12 === 0 ? 12 : h % 12;
+  return `${hh}:${String(mm).padStart(2, '0')} ${ap}`;
+}
+
+function getSessionDurationLabel(s) {
+  const diff = Math.max(15, s.endMin - s.startMin);
+  const h = Math.floor(diff / 60);
+  const m = diff % 60;
+  if (h && m) return `${h}h ${m}m`;
+  if (h) return `${h} hr${h > 1 ? 's' : ''}`;
+  return `${m} min`;
+}
+
+function getSignedUpMembers(sessionId) {
+  const cfg = getFcfsConfig(sessionId);
+  const isFcfs = cfg && cfg.enabled;
+  const out = [];
+  for (const member of FAMILY) {
+    if (isFcfs) {
+      if (cfg.confirmed.some(e => e.attendeeId === member.id)) {
+        out.push({ member, status: 'confirmed', label: 'Registered' });
+        continue;
+      }
+      const wi = cfg.waitlist.findIndex(e => e.attendeeId === member.id);
+      if (wi >= 0) {
+        out.push({ member, status: 'waitlisted', position: wi + 1, label: `Waitlist #${wi + 1}` });
+        continue;
+      }
+    } else if (state.bookmarks[member.id]?.has(sessionId)) {
+      out.push({ member, status: 'saved', label: 'Saved' });
+    }
+  }
+  return out;
+}
+
+function getSessionDescription(s) {
+  const t = s.title.toLowerCase();
+  if (t.includes('adya olympics')) {
+    return 'High-energy team competition and friendly games for Young Adults (18–39) at an offsite Chicago sports facility. Pre-registration is first-come, first-served with automatic waitlist promotion if a spot opens.';
+  }
+  if (t.includes('teen olympics')) {
+    return 'Action-packed afternoon Olympics for Teens (12–17) at an offsite sports facility. Buses depart promptly from the Sheraton Main Lobby. First-come, first-served with auto-confirm waitlist.';
+  }
+  if (t.includes('scavenger hunt')) {
+    return 'Interactive downtown Chicago scavenger hunt split into two age tracks (12–14 and 15–17). Teams meet in the Hotel Main Lobby at 9:30 AM before departing at 10:00 AM.';
+  }
+  if (t.includes('thanksgiving dinner')) {
+    return 'Our signature Thanksgiving evening gathering bringing all generations together for dinner, live Oriental/Tarab music, and community celebration in the Grand Ballroom.';
+  }
+  if (t.includes('welcome to chicago')) {
+    return 'Kick off ADS Chicago 2026! Reconnect with old friends and meet new ones over dinner and social time. Doors open at 7:30 PM with dinner served at 8:00 PM.';
+  }
+  if (t.includes('gala')) {
+    return 'Saturday’s formal Gala evening featuring a live performance by Fadi Harb and DJ Omar in Sheraton Chicago Ballrooms 4–7. Separate evening programming runs concurrently for Kids, Teens, and Babies.';
+  }
+  if (t.includes('live performance')) {
+    return 'Friday night entertainment featuring Shadi Saleh and DJ Omar in the main ballroom, while age-group dinners and activities run in parallel for younger attendees.';
+  }
+  if (t.includes('family outing')) {
+    return 'All-ages group walk to Chicago’s beloved Christkindlmarket at Daley Plaza for seasonal treats, crafts, and photos together. Meet in the Hotel Main Lobby at 12:00 PM.';
+  }
+  if (t.includes('adya social - outing')) {
+    return 'Young Adults ice-skating social outing at Millennium Park Skating Rink (right below The Bean). Priced separately — meet in the Hotel Main Lobby at 12:00 PM for group departure.';
+  }
+  if (t.includes('yano')) {
+    return 'Young Adults Night Out (YANO) offsite at Al Hamra Restaurant with dinner, music, and late-night socializing until 2:00 AM.';
+  }
+  if (t.includes('druze market')) {
+    return 'Browse curated goods, crafts, books, and gifts from community vendors across 9 tables in Columbus AB.';
+  }
+  if (t.includes('druze x')) {
+    return 'Short, inspiring community talks bringing together Adults and Young Adults for ideas, stories, and dialogue.';
+  }
+  if (s.category === 'CORA') {
+    return t.includes('open forum')
+      ? `Open community dialogue hosted by the Council on Religious Affairs (CORA) for ${s.ageGroup}, welcoming questions, reflection, and shared conversation.`
+      : t.includes('devotional')
+        ? 'A brief moment of spiritual reflection and community grounding hosted by CORA prior to the evening program.'
+        : `Age-tailored educational session hosted by the Council on Religious Affairs (CORA) for ${s.ageGroup}.`;
+  }
+  if (s.category === 'Fitness') {
+    return `Energizing guided wellness and movement session tailored for ${s.ageGroup}${s.modifiers.length ? ` (${s.modifiers.join(', ')})` : ''}. Comfortable athletic wear recommended.`;
+  }
+  if (t.includes('hospitality suite')) {
+    return t.includes('breakfast')
+      ? 'Start the morning together with complimentary breakfast, coffee, and conversation in the Hospitality Suite.'
+      : 'Unwind with fellow convention attendees over social time and light late-night refreshments.';
+  }
+  if (t.includes('bowling')) {
+    return 'Offsite afternoon bowling outing specially organized for Kids ages 9–11. Meet in the Hotel Main Lobby 15 minutes before departure.';
+  }
+  if (t.includes('glow in the dark')) {
+    return 'Fun-filled blacklight dance, crafts, and glowing games in the Gold Coast kids room for ages 4–8.';
+  }
+  if (t.includes('backgammon') || t.includes('cards')) {
+    return 'Friendly tournament play featuring cards, backgammon (tawleh), and Zagal/social time in the Hospitality Suite.';
+  }
+  if (t.includes('babysitting') || t.includes('story time')) {
+    return 'Dedicated, supervised space for infants and toddlers (ages 0–3) in Pullman with babysitting staff and open play area.';
+  }
+  if (t.includes('registration')) {
+    return 'Check in, pick up your convention badges, ask questions, and connect with the registration committee in the Main Lobby.';
+  }
+  return `Scheduled ${s.category !== 'All' ? s.category + ' ' : ''}program for ${s.ageGroup}${s.isOffsite && s.venueDetail ? ` at ${s.venueDetail}` : ` in ${s.room}`}. ${s.notes ? s.notes + '.' : 'Check the Venue & Info tab for directions.'}`;
+}
+
+function getSessionPhotos(s) {
+  const t = s.title.toLowerCase();
+  if (t.includes('olympics')) {
+    return [
+      { theme: 'sports', caption: 'Offsite Sports Arena & Courts', tag: 'Venue' },
+      { theme: 'skyline', caption: 'Group Bus from Sheraton Main Lobby', tag: 'Departure' },
+      { theme: 'community', caption: 'Team Relays & Friendly Competition', tag: 'Activity' },
+    ];
+  }
+  if (t.includes('dinner') || t.includes('gala') || t.includes('live performance')) {
+    return [
+      { theme: 'gala', caption: 'Sheraton Grand Ballroom Setup', tag: 'Ballroom' },
+      { theme: 'stage', caption: 'Live Music & Lighting', tag: 'Entertainment' },
+      { theme: 'community', caption: 'Community Dinner Tables', tag: 'Gathering' },
+    ];
+  }
+  if (s.isOffsite) {
+    return [
+      { theme: 'skyline', caption: s.venueDetail || 'Chicago Outing Destination', tag: 'Outing' },
+      { theme: 'market', caption: 'Group Meetup · Hotel Main Lobby', tag: 'Meetup' },
+      { theme: 'community', caption: 'Convention Group Experience', tag: 'Highlights' },
+    ];
+  }
+  if (s.category === 'Kids' || s.category === 'Baby') {
+    return [
+      { theme: 'kids', caption: `${s.room} — Supervised Activity Room`, tag: 'Room' },
+      { theme: 'stage', caption: 'Games, Crafts & Interactive Fun', tag: 'Activity' },
+      { theme: 'community', caption: 'Age-Grouped Friends & Staff', tag: 'Group' },
+    ];
+  }
+  if (s.category === 'CORA') {
+    return [
+      { theme: 'forum', caption: `${s.room} — Theatre / Roundtable Setup`, tag: 'Room' },
+      { theme: 'community', caption: 'Heritage, Faith & Community Dialogue', tag: 'Session' },
+      { theme: 'gala', caption: 'Speaker & Open Q&A Area', tag: 'Setup' },
+    ];
+  }
+  if (s.category === 'Fitness') {
+    return [
+      { theme: 'fitness', caption: `${s.room} — Open Movement Studio`, tag: 'Studio' },
+      { theme: 'skyline', caption: 'Sound System & Instructor Floor', tag: 'Setup' },
+      { theme: 'community', caption: 'Guided Group Energy', tag: 'Wellness' },
+    ];
+  }
+  return [
+    { theme: 'market', caption: `${s.room} — Sheraton Grand Chicago`, tag: 'Location' },
+    { theme: 'skyline', caption: 'Downtown Riverwalk Convention Hub', tag: 'Venue' },
+    { theme: 'community', caption: 'All-Ages Social & Gathering Space', tag: 'Atmosphere' },
+  ];
+}
+
+function renderPhotoArt(photo, large = false) {
+  const palettes = {
+    gala:      ['#1e293b', '#854d0e', '#f59e0b'],
+    sports:    ['#0f172a', '#0f766e', '#2dd4bf'],
+    skyline:   ['#0f172a', '#1d4ed8', '#60a5fa'],
+    kids:      ['#312e81', '#be185d', '#fbbf24'],
+    forum:     ['#1e293b', '#334155', '#94a3b8'],
+    fitness:   ['#064e3b', '#047857', '#6ee7b7'],
+    stage:     ['#3b0764', '#7e22ce', '#f472b6'],
+    market:    ['#451a03', '#b45309', '#fde68a'],
+    community: ['#172554', '#0e7490', '#38bdf8'],
+  };
+  const [c1, c2, c3] = palettes[photo.theme] || palettes.community;
+  const shapes = {
+    skyline: `<rect x="28" y="88" width="26" height="92" rx="2" fill="${c3}" opacity="0.28"/><rect x="62" y="54" width="34" height="126" rx="2" fill="${c3}" opacity="0.38"/><rect x="104" y="34" width="28" height="146" rx="2" fill="${c3}" opacity="0.48"/><rect x="142" y="68" width="42" height="112" rx="2" fill="${c3}" opacity="0.3"/><rect x="192" y="48" width="32" height="132" rx="2" fill="${c3}" opacity="0.42"/><rect x="234" y="76" width="40" height="104" rx="2" fill="${c3}" opacity="0.26"/>`,
+    sports: `<circle cx="160" cy="90" r="46" fill="none" stroke="${c3}" stroke-width="3" opacity="0.5"/><line x1="20" y1="90" x2="300" y2="90" stroke="${c3}" stroke-width="2" opacity="0.35"/><circle cx="90" cy="90" r="18" fill="${c3}" opacity="0.25"/><circle cx="230" cy="90" r="18" fill="${c3}" opacity="0.25"/>`,
+    gala: `<circle cx="80" cy="52" r="24" fill="${c3}" opacity="0.25"/><circle cx="160" cy="36" r="32" fill="${c3}" opacity="0.3"/><circle cx="240" cy="54" r="22" fill="${c3}" opacity="0.25"/><ellipse cx="160" cy="148" rx="120" ry="26" fill="${c3}" opacity="0.22"/><path d="M90 120 L160 64 L230 120" fill="none" stroke="${c3}" stroke-width="2" opacity="0.4"/>`,
+    kids: `<circle cx="70" cy="64" r="28" fill="${c3}" opacity="0.42"/><polygon points="160,34 198,108 122,108" fill="#ffffff" opacity="0.22"/><rect x="216" y="60" width="48" height="48" rx="12" fill="${c3}" opacity="0.36" transform="rotate(14 240 84)"/><circle cx="120" cy="138" r="14" fill="#fff" opacity="0.2"/><circle cx="204" cy="142" r="18" fill="${c3}" opacity="0.28"/>`,
+    forum: `<path d="M40 150 Q160 72 280 150" fill="none" stroke="${c3}" stroke-width="2.5" opacity="0.45"/><path d="M68 158 Q160 96 252 158" fill="none" stroke="${c3}" stroke-width="2" opacity="0.35"/><circle cx="160" cy="64" r="22" fill="${c3}" opacity="0.3"/><rect x="132" y="92" width="56" height="8" rx="4" fill="#fff" opacity="0.28"/>`,
+    fitness: `<path d="M30 130 Q100 50 160 110 T290 60" fill="none" stroke="${c3}" stroke-width="4" opacity="0.5"/><circle cx="160" cy="70" r="28" fill="${c3}" opacity="0.24"/><circle cx="220" cy="126" r="18" fill="#fff" opacity="0.16"/>`,
+    stage: `<polygon points="160,20 80,170 240,170" fill="${c3}" opacity="0.18"/><polygon points="80,20 140,170 20,170" fill="#fff" opacity="0.1"/><polygon points="240,20 300,170 180,170" fill="#fff" opacity="0.1"/><circle cx="160" cy="118" r="22" fill="${c3}" opacity="0.38"/>`,
+    market: `<path d="M30 78 L95 44 L160 78 L225 44 L290 78 L290 98 L30 98 Z" fill="${c3}" opacity="0.36"/><rect x="46" y="102" width="228" height="60" rx="6" fill="#fff" opacity="0.12"/><circle cx="96" cy="132" r="14" fill="${c3}" opacity="0.32"/><circle cx="160" cy="132" r="14" fill="${c3}" opacity="0.32"/><circle cx="224" cy="132" r="14" fill="${c3}" opacity="0.32"/>`,
+    community: `<circle cx="105" cy="92" r="34" fill="${c3}" opacity="0.26"/><circle cx="160" cy="84" r="42" fill="#fff" opacity="0.16"/><circle cx="215" cy="96" r="30" fill="${c3}" opacity="0.26"/>`,
+  };
+  return `
+    <div class="relative w-full h-full overflow-hidden rounded-xl" style="background:linear-gradient(135deg, ${c1}, ${c2});">
+      <svg viewBox="0 0 320 180" class="w-full h-full block" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        ${shapes[photo.theme] || shapes.community}
+      </svg>
+      <div class="absolute inset-x-0 bottom-0 p-2.5 ${large ? 'p-3.5' : 'p-2'}" style="background:linear-gradient(to top, rgba(0,0,0,0.68), transparent);">
+        <div class="flex items-center justify-between gap-2 text-white">
+          <span class="${large ? 'text-xs sm:text-sm font-semibold' : 'text-[11px] font-medium'} truncate">${esc(photo.caption)}</span>
+          ${large ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0" style="background:rgba(255,255,255,0.2);">${esc(photo.tag)}</span>` : ''}
+        </div>
+      </div>
+    </div>`;
+}
+
+function openModal(sessionId) {
+  state.modalSessionId = sessionId;
+  state.modalPhotoIdx = 0;
+  const mb = document.getElementById('modalBackdrop');
+  if (mb) mb.classList.add('hidden');
+  renderView();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+function closeModal() {
+  state.modalSessionId = null;
+  const mb = document.getElementById('modalBackdrop');
+  if (mb) mb.classList.add('hidden');
+  renderView();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+function renderProfileSwitcher() {
+  const btn = document.getElementById('profileMenuBtn');
+  if (isAdmin()) {
+    btn.innerHTML = `<span class="w-5 h-5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">${ICON.shield}</span><span class="truncate">Admin Console</span><span class="opacity-60">${ICON.chevronDown}</span>`;
+  } else {
+    const p = getActivePerson();
+    btn.innerHTML = `<span class="w-5 h-5 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0" style="background:${p.color}">${p.first[0]}</span><span class="truncate">${esc(p.first)} <span class="text-[var(--muted-foreground)] font-normal">(${p.age})</span></span><span class="opacity-60 shrink-0">${ICON.chevronDown}</span>`;
+  }
+
+  document.getElementById('profileMenu').innerHTML = `
+    <div class="px-2.5 py-1.5 text-xs font-semibold text-[var(--muted-foreground)] flex items-center justify-between gap-2">
+      <span>Haddad Family · Switch profile</span>
+      <button type="button" onclick="state.profileMenuOpen=false; document.getElementById('profileMenu').classList.add('hidden');" class="p-1 rounded-lg hover:bg-[var(--content)] text-[var(--foreground)]" aria-label="Close menu">${ICON.x}</button>
+    </div>
+    <div class="space-y-0.5">
+      ${FAMILY.map(p => {
+        const active = state.activeProfile === p.id;
+        return `
+          <button type="button" onclick="switchProfile('${p.id}')"
+            class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left text-xs transition ${active ? 'bg-[var(--content)] ring-1 ring-[var(--primary)]' : 'hover:bg-[var(--content)]'}">
+            <span class="w-7 h-7 rounded-full text-white font-bold flex items-center justify-center shrink-0" style="background:${p.color}">${p.first[0]}</span>
+            <span class="min-w-0 flex-1">
+              <span class="font-semibold block truncate">${esc(p.name)}</span>
+              <span class="text-[var(--muted-foreground)] flex items-center gap-1.5">
+                <span>${esc(p.subGroup)}</span>
+                ${p.sharedEmail && p.age < 13 ? `<span class="inline-flex items-center gap-0.5 opacity-80">${ICON.mail} Shared</span>` : ''}
+              </span>
+            </span>
+            ${active ? `<span class="text-[var(--primary)] shrink-0">${ICON.check}</span>` : ''}
+          </button>`;
+      }).join('')}
+    </div>
+    <div class="my-1.5 border-t border-[var(--card-border)]"></div>
+    <div class="px-2.5 py-1.5 space-y-2.5">
+      <div class="text-xs font-semibold text-[var(--muted-foreground)]">Display</div>
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-medium">Palette</span>
+        <div id="paletteControl" class="h-8 p-0.5 rounded-lg border border-[var(--border)] bg-[var(--content)] inline-flex items-center gap-0.5 shrink-0" role="group" aria-label="Color palette">
+          <button type="button" data-theme="light" onclick="setBrandPalette('light')" class="h-full px-2 rounded-md text-xs font-semibold transition" title="Light palette">Light</button>
+          <button type="button" data-theme="balanced" onclick="setBrandPalette('balanced')" class="h-full px-2 rounded-md text-xs font-semibold transition" title="Balanced palette">Balanced</button>
+          <button type="button" data-theme="dark" onclick="setBrandPalette('dark')" class="h-full px-2 rounded-md text-xs font-semibold transition" title="Dark palette">Dark</button>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-medium">Text size</span>
+        <div id="textSizeControl" class="h-8 p-0.5 rounded-lg border border-[var(--border)] bg-[var(--content)] inline-flex items-center gap-0.5 shrink-0" role="group" aria-label="Text size">
+          <button type="button" data-ts="sm" onclick="setTextSize('sm')" class="h-full px-2 rounded-md text-xs font-semibold transition" title="Small text">A−</button>
+          <button type="button" data-ts="md" onclick="setTextSize('md')" class="h-full px-2 rounded-md text-xs font-semibold transition" title="Default text">A</button>
+          <button type="button" data-ts="lg" onclick="setTextSize('lg')" class="h-full px-2 rounded-md text-xs font-semibold transition" title="Large text">A+</button>
+        </div>
+      </div>
+    </div>
+    <div class="my-1.5 border-t border-[var(--card-border)]"></div>
+    <button type="button" onclick="switchProfile('admin')"
+      class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left text-xs transition ${isAdmin() ? 'bg-[var(--content)] ring-1 ring-[var(--primary)]' : 'hover:bg-[var(--content)]'}">
+      <span class="w-7 h-7 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">${ICON.shield}</span>
+      <span class="min-w-0 flex-1">
+        <span class="font-semibold block">Admin Console</span>
+        <span class="text-[var(--muted-foreground)]">Activities & broadcasts</span>
+      </span>
+      ${isAdmin() ? `<span class="text-[var(--primary)] shrink-0">${ICON.check}</span>` : ''}
+    </button>`;
+  applyBrandPalette();
+  applyTextSize();
+}
+
+function renderNav() {
+  const unread = getMessagesForActiveProfile().filter(m => !state.readMessageIds.has(m.id)).length;
+  const items = [
+    { key: 'home', label: 'Home', icon: ICON.home },
+    { key: 'program', label: 'Program', icon: ICON.calendar },
+    { key: 'schedule', label: 'My Schedule', icon: ICON.bookmark },
+    { key: 'family', label: 'Family', icon: ICON.users },
+    { key: 'messages', label: 'Messages', icon: ICON.bell, badge: unread },
+    { key: 'info', label: 'Venue & Info', icon: ICON.map },
+    { key: 'admin', label: 'Admin', icon: ICON.shield },
+  ];
+
+  document.getElementById('desktopNav').innerHTML = items.map(it => {
+    const active = state.activeTab === it.key;
+    return `<button type="button" onclick="setTab('${it.key}')"
+      class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 ${active ? 'nav-pill-active' : 'text-[var(--muted-foreground)] hover:bg-[var(--content)] hover:text-[var(--foreground)]'}">
+      ${it.icon}<span>${it.label}</span>
+      ${it.badge ? `<span class="ml-0.5 px-1.5 py-0.5 rounded-full text-xs leading-none bg-[var(--error)] text-white">${it.badge}</span>` : ''}
+    </button>`;
+  }).join('');
+
+  const mobileItems = items.filter(i => ['home','program','schedule','family','messages','info'].includes(i.key));
+  document.getElementById('mobileNav').innerHTML = mobileItems.map(it => {
+    const active = state.activeTab === it.key;
+    const shortLabel = it.key === 'schedule' ? 'Mine' : it.key === 'messages' ? 'Alerts' : it.key === 'info' ? 'Venue' : it.label;
+    return `<button type="button" onclick="setTab('${it.key}')"
+      class="flex-1 py-1.5 px-0.5 rounded-xl flex flex-col items-center gap-0.5 text-xs font-medium relative transition ${active ? 'text-[var(--primary)] tint-primary' : 'text-[var(--muted-foreground)]'}">
+      ${it.icon}
+      <span class="truncate leading-none">${shortLabel}</span>
+      ${it.badge ? `<span class="absolute top-0.5 right-2.5 w-2 h-2 rounded-full bg-[var(--error)]"></span>` : ''}
+    </button>`;
+  }).join('');
+}
+
+function renderUrgentBanner() {
+  const el = document.getElementById('urgentBanner');
+  if (isAdmin() || state.activeTab !== 'home' || state.modalSessionId) { el.innerHTML = ''; return; }
+  const urgent = getMessagesForActiveProfile().find(m => m.priority === 'urgent' && !state.dismissedUrgentIds.has(m.id));
+  if (!urgent) { el.innerHTML = ''; return; }
+  el.innerHTML = `
+    <div class="rounded-2xl border tint-error-border bg-[var(--card)] p-3.5 flex items-start gap-3 shadow-sm">
+      <div class="w-8 h-8 rounded-xl tint-error flex items-center justify-center shrink-0">${ICON.alert}</div>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold uppercase tracking-wide text-[var(--error)]">Urgent</span>
+          <span class="text-xs text-[var(--muted-foreground)]">${esc(urgent.sentAt)}</span>
+        </div>
+        <div class="font-semibold text-sm mt-0.5">${esc(urgent.title)}</div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">${esc(urgent.body)}</p>
+      </div>
+      <button type="button" onclick="state.dismissedUrgentIds.add('${urgent.id}'); renderUrgentBanner();"
+        class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--content)] hover:text-[var(--foreground)] shrink-0" aria-label="Dismiss">${ICON.x}</button>
+    </div>`;
+}
+
+function fcfsPill(s, personId) {
+  const cfg = getFcfsConfig(s.id);
+  if (!cfg || !cfg.enabled) return '';
+  const st = getPersonFcfsStatus(s.id, personId);
+  if (st.status === 'confirmed') return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold tint-success border tint-success-border">${ICON.check} Registered</span>`;
+  if (st.status === 'waitlisted') return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold tint-warning border tint-warning-border">Waitlist #${st.position}</span>`;
+  if (st.status === 'full') return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold tint-warning border tint-warning-border">Full · ${cfg.waitlist.length} waiting</span>`;
+  return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold tint-primary border tint-primary-border">${ICON.trophy} ${st.spotsLeft} left</span>`;
+}
+
+function agePill(s) {
+  if (s.isCommon) return `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--content)] border border-[var(--card-border)]">All Ages</span>`;
+  const sub = s.subAge && !['All','Adults','all','under 4','All ADYA'].includes(s.subAge) ? ` · ${s.subAge}` : '';
+  return `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--content)] border border-[var(--card-border)]">${esc(s.ageGroup)}${esc(sub)}</span>`;
+}
+
+function renderSessionCard(s, person) {
+  const scheduled = getPersonScheduleIds(person.id).has(s.id);
+  const eligible = isPersonEligible(person, s);
+  const conflicts = scheduled ? getConflicts(person.id, s) : [];
+  const cfg = getFcfsConfig(s.id);
+  const isFcfs = cfg && cfg.enabled;
+  const barColor = CAT_COLOR[s.category] || 'var(--primary)';
+
+  return `
+    <div onclick="openModal('${s.id}')"
+      class="card-elevated card-interactive rounded-2xl overflow-hidden flex cursor-pointer ${conflicts.length ? 'ring-1 ring-[var(--warning)]' : scheduled ? 'tint-primary-border' : ''}">
+      <div class="w-1 shrink-0" style="background:${barColor}"></div>
+      <div class="flex-1 p-3.5 sm:p-4 flex items-start justify-between gap-3 min-w-0">
+        <div class="min-w-0 flex-1 space-y-1.5">
+          <div class="flex items-center gap-2 flex-wrap text-xs">
+            <span class="font-semibold tabular-nums inline-flex items-center gap-1 text-[var(--foreground)]">${ICON.clock} ${esc(s.startLabel)} – ${esc(s.endLabel)}</span>
+            ${s.isLateNight ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)]">${ICON.moon} ${s.day} Late Night</span>` : ''}
+            ${conflicts.length ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full tint-warning font-semibold">${ICON.alert} Overlap</span>` : ''}
+          </div>
+          <div class="font-semibold text-sm sm:text-base leading-snug tracking-tight">${esc(s.title)}</div>
+          <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+            ${agePill(s)}
+            ${s.category && s.category !== 'All' ? `<span class="px-2 py-0.5 rounded-full text-xs text-[var(--muted-foreground)] border border-[var(--card-border)]">${esc(s.category)}</span>` : ''}
+            ${s.modifiers.map(m => `<span class="px-2 py-0.5 rounded-full text-xs font-medium tint-primary">${esc(m)}</span>`).join('')}
+            ${s.isOffsite ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium tint-link border tint-link-border">${ICON.bus} Offsite</span>` : ''}
+            ${s.pricedSeparately ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium tint-warning border tint-warning-border">${ICON.dollar} Separate fee</span>` : ''}
+            ${isFcfs ? fcfsPill(s, person.id) : ''}
+            ${!eligible ? `<span class="px-2 py-0.5 rounded-full text-xs text-[var(--muted-foreground)] border border-dashed border-[var(--border)]">Other age group</span>` : ''}
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] flex flex-wrap gap-x-3 gap-y-0.5 pt-0.5">
+            <span class="inline-flex items-center gap-1">${ICON.pin} ${esc(s.isOffsite && s.venueDetail ? s.venueDetail : s.room)}</span>
+            ${s.isOffsite && s.departureTime ? `<span class="inline-flex items-center gap-1">${ICON.bus} ${esc(s.departureTime)}</span>` : ''}
+          </div>
+        </div>
+
+        <div class="shrink-0" onclick="event.stopPropagation()">
+          ${isFcfs
+            ? `<button type="button" onclick="openModal('${s.id}')"
+                class="h-8 px-3 rounded-xl text-xs font-semibold transition ${scheduled ? 'bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)]' : 'nav-pill-active'}">
+                ${scheduled ? 'Manage' : 'Reserve'}
+              </button>`
+            : `<button type="button" onclick="toggleBookmark('${s.id}')"
+                class="h-8 px-2.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1 transition ${scheduled ? 'tint-primary border tint-primary-border' : 'bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)]'}"
+                title="${scheduled ? 'Remove from My Schedule' : 'Add to My Schedule'}">
+                ${scheduled ? ICON.bookmarkFill : ICON.plus}
+                <span class="hidden sm:inline">${scheduled ? 'Saved' : 'Add'}</span>
+              </button>`}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderHome() {
+  const p = isAdmin() ? FAMILY[0] : getActivePerson();
+  const savedCount = getPersonScheduleIds(p.id).size;
+  const unreadCount = getMessagesForActiveProfile().filter(m => !state.readMessageIds.has(m.id)).length;
+  const fcfsItems = Object.entries(state.activityConfigs).filter(([, c]) => c.enabled).map(([id]) => SESSIONS.find(s => s.id === id)).filter(Boolean);
+  const myIds = getPersonScheduleIds(p.id);
+  const todayDay = state.simClockDay || 'Fri';
+  const remainingToday = SESSIONS
+    .filter(s => s.day === todayDay && s.endMin > state.simClockMin)
+    .sort((a, b) => a.startMin - b.startMin);
+  const scheduledNext = remainingToday.filter(s => myIds.has(s.id)).slice(0, 3);
+  const availableToday = remainingToday.filter(s => !myIds.has(s.id) && isPersonEligible(p, s));
+
+  return `
+    <div class="space-y-5">
+      <!-- Hero Surface -->
+      <section class="hero-surface border border-[var(--border)] rounded-3xl p-5 sm:p-6 space-y-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="space-y-1.5 min-w-0">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)]">
+              ${ICON.sparkles} <span>Friday, Nov 27 · 10:00 AM CST</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Marhaba, ${esc(p.first)}</h1>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] max-w-xl leading-relaxed">
+              Viewing schedule for <strong class="text-[var(--foreground)]">${esc(p.subGroup)}</strong>${p.sharedEmail ? ' (shared family email)' : ''}. Adults track starts at <strong>40+</strong>, and every family member can view the full family schedule.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" onclick="setTab('program')" class="h-10 px-4 rounded-xl nav-pill-active text-xs font-semibold inline-flex items-center gap-1.5">${ICON.calendar} Browse Program</button>
+            <button type="button" onclick="setTab('family')" class="h-10 px-4 rounded-xl bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold inline-flex items-center gap-1.5 transition">${ICON.users} Family Hub</button>
+          </div>
+        </div>
+
+        <!-- Quick Action Buttons -->
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button type="button" onclick="setTab('schedule')"
+            class="h-10 px-4 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold inline-flex items-center gap-1.5 transition">
+            ${ICON.bookmark} My Sessions
+          </button>
+          <button type="button" onclick="setTab('messages')"
+            class="h-10 px-4 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold inline-flex items-center gap-1.5 transition">
+            ${ICON.bell} Unread Alerts <span class="${unreadCount ? 'px-1.5 py-0.5 rounded-full bg-[var(--error)] text-white leading-none' : 'text-[var(--muted-foreground)]'}">(${unreadCount})</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- FCFS Olympics Spotlight -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold tracking-tight flex items-center gap-2">${ICON.trophy} First-Come, First-Served Pre-Registration</h2>
+          <span class="text-xs text-[var(--muted-foreground)] hidden sm:inline">Auto-confirm waitlist · Cancel anytime</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          ${fcfsItems.map(s => {
+            const cfg = getFcfsConfig(s.id);
+            const used = getSpotsUsed(cfg);
+            const pct = Math.min(100, Math.round((used / cfg.maxSpots) * 100));
+            return `
+              <div onclick="openModal('${s.id}')" class="card-elevated card-interactive rounded-2xl p-4 space-y-3 cursor-pointer">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-bold text-sm sm:text-base">${esc(s.title)}</div>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${s.day} · ${s.startLabel}–${s.endLabel} · ${esc(s.ageGroup)}</div>
+                  </div>
+                  ${fcfsPill(s, p.id)}
+                </div>
+                <div class="space-y-1.5">
+                  <div class="w-full h-2.5 rounded-full bg-[var(--content)] overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${used >= cfg.maxSpots ? 'var(--warning)' : 'var(--primary)'}"></div>
+                  </div>
+                  <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                    <span class="tabular-nums font-medium text-[var(--foreground)]">${used} / ${cfg.maxSpots} confirmed</span>
+                    <span>${cfg.waitlist.length} waitlisted · ${cfg.allowParentGuardian ? 'Parent may join' : 'Parent may not join'}</span>
+                  </div>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+      </section>
+
+      <!-- Family Strip -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold tracking-tight flex items-center gap-2">${ICON.users} Haddad Family Right Now</h2>
+          <button type="button" onclick="setTab('family')" class="text-xs font-semibold text-[var(--link)] hover:underline inline-flex items-center gap-0.5">Open Family Hub ${ICON.chevronRight}</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          ${FAMILY.map(f => {
+            const ids = getPersonScheduleIds(f.id);
+            const next = SESSIONS.filter(s => s.day === 'Fri' && ids.has(s.id) && s.endMin > state.simClockMin).sort((a,b) => a.startMin - b.startMin)[0];
+            return `
+              <button type="button" onclick="${next ? `openModal('${next.id}')` : `state.familyDay='Fri'; setTab('family');`}"
+                class="card-elevated card-interactive rounded-2xl p-3 flex items-center gap-3 text-left">
+                <div class="w-10 h-10 rounded-full shrink-0 flex items-center justify-center text-sm font-bold text-white shadow-sm" style="background:${f.color}">${f.first[0]}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-bold flex items-center gap-1.5">
+                    <span>${esc(f.first)}</span>
+                    <span class="font-normal text-[var(--muted-foreground)]">${f.age}${f.age < 13 ? ' · Managed' : ''}</span>
+                  </div>
+                  <div class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">${next ? `${next.startLabel} · ${esc(next.title)}` : 'Free right now'}</div>
+                </div>
+                <span class="text-[var(--muted-foreground)] shrink-0">${ICON.chevronRight}</span>
+              </button>`;
+          }).join('')}
+        </div>
+      </section>
+
+      <!-- Up Next: Scheduled First, Then Available Today -->
+      <section class="space-y-4">
+        <h2 class="text-sm font-bold tracking-tight">Up Next for ${esc(p.first)}</h2>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">On Your Schedule</h3>
+            <button type="button" onclick="setTab('schedule')" class="text-xs font-semibold text-[var(--link)] hover:underline">My Sessions →</button>
+          </div>
+          ${scheduledNext.length
+            ? scheduledNext.map(s => renderSessionCard(s, p)).join('')
+            : `<div class="card-elevated rounded-2xl p-4 text-xs text-[var(--muted-foreground)]">Nothing scheduled next for ${esc(p.first)} today.</div>`}
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Available to Sign Up Today (${availableToday.length})</h3>
+            <button type="button" onclick="state.selectedDay='${todayDay}'; state.eligibleOnly=true; setTab('program');" class="text-xs font-semibold text-[var(--link)] hover:underline">Browse Program →</button>
+          </div>
+          ${availableToday.length
+            ? availableToday.map(s => renderSessionCard(s, p)).join('')
+            : `<div class="card-elevated rounded-2xl p-4 text-xs text-[var(--muted-foreground)]">You’re signed up for all eligible sessions remaining today!</div>`}
+        </div>
+      </section>
+    </div>`;
+}
+
+function getFilteredProgram() {
+  const p = isAdmin() ? FAMILY[0] : getActivePerson();
+  return SESSIONS.filter(s => {
+    if (s.day !== state.selectedDay) return false;
+    if (state.eligibleOnly && !isPersonEligible(p, s)) return false;
+    if (state.categoryFilter !== 'All' && s.category !== state.categoryFilter) return false;
+    if (state.offsiteOnly && !s.isOffsite) return false;
+    if (state.fcfsOnly && !(getFcfsConfig(s.id)?.enabled)) return false;
+    if (state.search) {
+      const q = state.search.toLowerCase();
+      if (!(`${s.title} ${s.room} ${s.venueDetail} ${s.category} ${s.notes} ${s.ageGroup}`.toLowerCase().includes(q))) return false;
+    }
+    return true;
+  });
+}
+
+function renderTimelineGroups(sessions, person) {
+  if (!sessions.length) {
+    return `<div class="card-elevated rounded-2xl p-8 text-center space-y-2">
+      <div class="text-sm font-semibold">No sessions match these filters</div>
+      <div class="text-xs text-[var(--muted-foreground)]">Try resetting filters or switching to Browse Full Program.</div>
+      <button type="button" onclick="state.eligibleOnly=false; state.categoryFilter='All'; state.offsiteOnly=false; state.fcfsOnly=false; state.search=''; renderView();"
+        class="mt-2 h-8 px-3 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-semibold">Clear all filters</button>
+    </div>`;
+  }
+  const groups = [];
+  for (const s of sessions) {
+    const key = s.startLabel + (s.isLateNight ? ' (Late Night)' : '');
+    let g = groups.find(x => x.key === key);
+    if (!g) { g = { key, label: s.startLabel, late: s.isLateNight, items: [] }; groups.push(g); }
+    g.items.push(s);
+  }
+  return `<div class="space-y-4">
+    ${groups.map(g => `
+      <div class="grid grid-cols-1 sm:grid-cols-[96px_1fr] gap-2 sm:gap-4 items-start">
+        <div class="flex sm:flex-col items-center sm:items-end gap-2 sm:gap-0.5 sm:pt-3.5 sm:pr-1">
+          <span class="text-xs font-bold tabular-nums">${esc(g.label)}</span>
+          ${g.late ? `<span class="text-xs text-[var(--muted-foreground)]">After midnight</span>` : ''}
+        </div>
+        <div class="space-y-2.5 sm:border-l sm:border-[var(--card-border)] sm:pl-4 min-w-0">
+          ${g.items.map(s => renderSessionCard(s, person)).join('')}
+        </div>
+      </div>`).join('')}
+  </div>`;
+}
+
+function getTimelineLaneKey(s) {
+  if (s.category === 'CORA') return 'CORA';
+  if (s.category === 'Fitness') return 'Fitness';
+  if (s.isCommon || s.ageCodes.includes('ALL')) return 'All Ages';
+  if (s.ageCodes.includes('BABY')) return 'Baby (0–3)';
+  if (s.ageCodes.includes('KIDS')) return 'Kids (4–11)';
+  if (s.ageCodes.includes('TEENS')) return 'Teens (12–17)';
+  if (s.ageCodes.includes('ADYA')) return 'ADYA (18–39)';
+  if (s.ageCodes.includes('ADULTS')) return 'Adults (40+)';
+  return 'All Ages';
+}
+
+function setSimClock(mins) {
+  state.simClockMin = Math.max(480, Math.min(1560, Number(mins)));
+  state.simClockDay = state.selectedDay;
+  const label = document.getElementById('simClockLabel');
+  if (label) label.textContent = formatClockMin(state.simClockMin);
+  const el = document.getElementById('programList');
+  if (el && state.programView === 'timeline') {
+    const scroller = el.querySelector('.ht-scroll');
+    const prevLeft = scroller ? scroller.scrollLeft : 0;
+    el.innerHTML = renderHorizontalTimeline(getFilteredProgram(), isAdmin() ? FAMILY[0] : getActivePerson());
+    const newScroller = el.querySelector('.ht-scroll');
+    if (newScroller) newScroller.scrollLeft = prevLeft;
+  }
+}
+
+function renderHorizontalTimeline(sessions, person) {
+  if (!sessions.length) {
+    return `<div class="card-elevated rounded-2xl p-8 text-center space-y-2">
+      <div class="text-sm font-semibold">No sessions match these filters</div>
+      <div class="text-xs text-[var(--muted-foreground)]">Try resetting filters to see the full horizontal timeline.</div>
+      <button type="button" onclick="state.eligibleOnly=false; state.categoryFilter='All'; state.offsiteOnly=false; state.fcfsOnly=false; state.search=''; renderView();"
+        class="mt-2 h-8 px-3 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-semibold">Clear all filters</button>
+    </div>`;
+  }
+
+  const laneOrder = ['All Ages', 'Baby (0–3)', 'Kids (4–11)', 'Teens (12–17)', 'ADYA (18–39)', 'Adults (40+)', 'CORA', 'Fitness'];
+  const laneColors = {
+    'All Ages': 'var(--chart-1)',
+    'Baby (0–3)': 'var(--chart-5)',
+    'Kids (4–11)': 'var(--chart-5)',
+    'Teens (12–17)': 'var(--chart-4)',
+    'ADYA (18–39)': 'var(--primary)',
+    'Adults (40+)': 'var(--chart-1)',
+    'CORA': 'var(--chart-2)',
+    'Fitness': 'var(--chart-3)',
+  };
+
+  // Determine hour range dynamically for selected day
+  const rawMin = Math.min(...sessions.map(s => s.startMin), state.simClockDay === state.selectedDay ? state.simClockMin : 9999);
+  const rawMax = Math.max(...sessions.map(s => s.endMin), state.simClockDay === state.selectedDay ? state.simClockMin + 30 : 0);
+  const startHour = Math.max(6, Math.floor(rawMin / 60));
+  const endHour = Math.min(27, Math.ceil(rawMax / 60));
+  const minMin = startHour * 60;
+  const maxMin = Math.max(minMin + 180, endHour * 60);
+  const totalHours = (maxMin - minMin) / 60;
+  const pxPerHour = 148;
+  const trackWidth = totalHours * pxPerHour;
+  const rowH = 68;
+  const rowGap = 6;
+  const lanePad = 10;
+
+  // Build lanes with greedy non-overlapping row packing
+  const lanes = laneOrder.map(name => {
+    const items = sessions.filter(s => getTimelineLaneKey(s) === name).sort((a,b) => a.startMin - b.startMin || (b.endMin - a.endMin));
+    if (!items.length) return null;
+    const rowEnds = [];
+    const placed = items.map(s => {
+      let rIdx = rowEnds.findIndex(end => end <= s.startMin);
+      if (rIdx === -1) { rIdx = rowEnds.length; rowEnds.push(s.endMin); }
+      else rowEnds[rIdx] = s.endMin;
+      return { s, rIdx };
+    });
+    const height = rowEnds.length * rowH + Math.max(0, rowEnds.length - 1) * rowGap + lanePad * 2;
+    return { name, color: laneColors[name], placed, height, count: items.length };
+  }).filter(Boolean);
+
+  const showNow = state.simClockMin >= minMin && state.simClockMin <= maxMin;
+  const nowLeft = ((state.simClockMin - minMin) / 60) * pxPerHour;
+  const hourTicks = [];
+  for (let h = startHour; h <= endHour; h++) hourTicks.push(h);
+
+  const legendFamily = FAMILY.map(m =>
+    `<span class="inline-flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+      <span class="w-4 h-4 rounded-full text-white text-[10px] font-bold inline-flex items-center justify-center shrink-0" style="background:${m.color}">${m.first[0]}</span>
+      <span>${esc(m.first)}</span>
+    </span>`
+  ).join('');
+
+  return `
+    <div class="card-elevated rounded-2xl overflow-hidden">
+      <!-- Timeline Header (Read-Only Current Time) -->
+      <div class="px-4 py-3 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-3 bg-[var(--card)]">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-bold inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full tint-error border tint-error-border">
+            <span class="w-2 h-2 rounded-full bg-[var(--error)]"></span>
+            Current Time: <span class="font-mono tabular-nums">${formatClockMin(state.simClockMin)} CST</span>
+          </span>
+          <span class="text-[var(--muted-foreground)] hidden sm:inline">Vertical red line marks current time</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">${legendFamily}</div>
+      </div>
+
+      <!-- Scrollable Gantt Grid -->
+      <div class="ht-scroll relative">
+        <div style="min-width:${144 + trackWidth}px;">
+          <!-- Hour Axis Header -->
+          <div class="flex border-b border-[var(--border)] bg-[var(--content)] sticky top-0 z-20">
+            <div class="ht-sticky-col w-36 shrink-0 px-3 py-2 text-xs font-bold text-[var(--muted-foreground)] flex items-center bg-[var(--content)]">Track</div>
+            <div class="relative h-9" style="width:${trackWidth}px;">
+              ${hourTicks.map(h => {
+                const left = (h - startHour) * pxPerHour;
+                return `<div class="absolute top-0 bottom-0 flex items-center pl-2 text-xs font-semibold tabular-nums text-[var(--muted-foreground)] border-l border-[var(--card-border)]" style="left:${left}px;">${formatClockMin(h * 60).replace(':00 ', ' ')}</div>`;
+              }).join('')}
+              ${showNow ? `<div class="ht-now-badge" style="left:${nowLeft}px;">NOW · ${formatClockMin(state.simClockMin)}</div>` : ''}
+            </div>
+          </div>
+
+          <!-- Swimlanes -->
+          <div class="relative">
+            ${lanes.map((lane, lIdx) => `
+              <div class="flex ${lIdx < lanes.length - 1 ? 'border-b border-[var(--card-border)]' : ''}">
+                <div class="ht-sticky-col w-36 shrink-0 px-3 py-2.5 flex flex-col justify-center">
+                  <div class="flex items-center gap-1.5 text-xs font-bold leading-tight">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${lane.color}"></span>
+                    <span class="truncate">${esc(lane.name)}</span>
+                  </div>
+                  <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${lane.count} event${lane.count === 1 ? '' : 's'}</div>
+                </div>
+
+                <div class="relative" style="width:${trackWidth}px; height:${lane.height}px;">
+                  <!-- Vertical hour gridlines -->
+                  ${hourTicks.map(h => {
+                    const left = (h - startHour) * pxPerHour;
+                    return `<div class="absolute top-0 bottom-0 border-l border-[var(--card-border)] opacity-60 pointer-events-none" style="left:${left}px;"></div>`;
+                  }).join('')}
+
+                  <!-- Current-time vertical line inside each lane (continuous) -->
+                  ${showNow ? `<div class="ht-now-line" style="left:${nowLeft}px;">${lIdx === 0 ? '<span class="ht-now-dot" style="top:-4px;"></span>' : ''}</div>` : ''}
+
+                  <!-- Session Horizontal Bars -->
+                  ${lane.placed.map(({ s, rIdx }) => {
+                    const left = ((s.startMin - minMin) / 60) * pxPerHour;
+                    const rawW = ((s.endMin - s.startMin) / 60) * pxPerHour;
+                    const width = Math.max(96, rawW - 4);
+                    const top = lanePad + rIdx * (rowH + rowGap);
+                    const signedUp = getSignedUpMembers(s.id);
+                    const cfg = getFcfsConfig(s.id);
+                    const isFcfs = cfg && cfg.enabled;
+                    const barColor = CAT_COLOR[s.category] || lane.color;
+                    const myEntry = signedUp.find(x => x.member.id === person.id);
+                    const isLiveNow = showNow && state.simClockMin >= s.startMin && state.simClockMin < s.endMin;
+
+                    return `
+                      <div onclick="openModal('${s.id}')"
+                        class="ht-bar flex flex-col justify-between px-2.5 py-1.5 ${isLiveNow ? 'ring-1 ring-[var(--error)]' : myEntry ? 'tint-primary-border' : ''}"
+                        style="left:${left + 2}px; top:${top}px; width:${width}px; height:${rowH}px; border-left: 4px solid ${barColor};"
+                        title="${esc(s.title)} (${s.startLabel}–${s.endLabel}) · Click for details & photos">
+                        <div class="min-w-0">
+                          <div class="flex items-center justify-between gap-1.5">
+                            <span class="text-xs font-bold truncate leading-tight">${esc(s.title)}</span>
+                            ${isFcfs ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${getSpotsUsed(cfg) >= cfg.maxSpots ? 'tint-warning' : 'tint-primary'}">${getSpotsUsed(cfg)}/${cfg.maxSpots}</span>` : ''}
+                          </div>
+                          <div class="text-[11px] text-[var(--muted-foreground)] truncate leading-tight mt-0.5 tabular-nums">
+                            ${esc(s.startLabel)}–${esc(s.endLabel)} · ${esc(s.isOffsite ? 'Offsite' : s.room)}
+                          </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-1 min-w-0">
+                          <div class="flex items-center -space-x-1 overflow-hidden">
+                            ${signedUp.length
+                              ? signedUp.map(({ member, label }) => `
+                                  <span title="${esc(member.name)} — ${esc(label)}"
+                                    class="w-5 h-5 rounded-full text-white text-[10px] font-bold inline-flex items-center justify-center shrink-0 ring-2 ${label.startsWith('Waitlist') ? 'ring-[var(--warning)]' : 'ring-[var(--card)]'}"
+                                    style="background:${member.color}">${member.first[0]}</span>`).join('')
+                              : `<span class="text-[10px] text-[var(--muted-foreground)] opacity-75 truncate">Not booked</span>`}
+                          </div>
+                          ${isLiveNow ? `<span class="text-[10px] font-bold text-[var(--error)] shrink-0">LIVE</span>` : ''}
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="px-4 py-2 border-t border-[var(--card-border)] bg-[var(--content)] text-[11px] text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
+        <span>Scroll horizontally to explore the full Convention Day · Click any bar for timeframe, location, description, photos & signup.</span>
+        <span>Avatar ring: <strong class="text-[var(--warning)]">amber</strong> = waitlisted</span>
+      </div>
+    </div>`;
+}
+
+function renderProgram() {
+  const p = isAdmin() ? FAMILY[0] : getActivePerson();
+  const categories = ['All','CORA','Fitness','Kids','ADT (Teens)','ADYA','Adults','Ladies','Baby'];
+  const filtered = getFilteredProgram();
+
+  return `
+    <div class="space-y-4">
+      <!-- Day Strip + View Toggle -->
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          ${DAYS.map(d => {
+            const count = SESSIONS.filter(s => s.day === d.key && (!state.eligibleOnly || isPersonEligible(p, s))).length;
+            const active = state.selectedDay === d.key;
+            return `
+              <button type="button" onclick="state.selectedDay='${d.key}'; state.simClockDay='${d.key}'; renderView();"
+                class="px-3.5 py-2 rounded-2xl text-xs font-semibold whitespace-nowrap border transition flex items-center gap-1.5 ${active ? 'nav-pill-active border-transparent' : 'bg-[var(--card)] border-[var(--border)] hover:border-[var(--primary)]'}">
+                <span>${d.label}</span>
+                <span class="font-normal opacity-75">${d.date}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-xs leading-none ${active ? 'bg-white/20' : 'bg-[var(--content)] text-[var(--muted-foreground)]'}">${count}</span>
+              </button>`;
+          }).join('')}
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="inline-flex p-0.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+            <button type="button" onclick="state.programView='timeline'; renderView();"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.programView === 'timeline' ? 'bg-[var(--card)] shadow-sm text-[var(--foreground)]' : 'text-[var(--muted-foreground)]'}">Timeline</button>
+            <button type="button" onclick="state.programView='agenda'; renderView();"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.programView === 'agenda' ? 'bg-[var(--card)] shadow-sm text-[var(--foreground)]' : 'text-[var(--muted-foreground)]'}">Agenda</button>
+          </div>
+          <span class="text-xs text-[var(--muted-foreground)] hidden lg:inline-flex items-center gap-1">${ICON.moon} 4:00 AM rollover</span>
+        </div>
+      </div>
+
+      <!-- Filter Panel -->
+      <div class="card-elevated rounded-2xl p-3.5 space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 min-w-[200px]">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]">${ICON.search}</span>
+            <input type="text" placeholder="Search sessions, rooms, speakers..." value="${esc(state.search)}"
+              oninput="state.search=this.value; document.getElementById('programList').innerHTML = state.programView === 'timeline' ? renderHorizontalTimeline(getFilteredProgram(), isAdmin() ? FAMILY[0] : getActivePerson()) : renderTimelineGroups(getFilteredProgram(), isAdmin() ? FAMILY[0] : getActivePerson());"
+              class="w-full h-9 pl-9 pr-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          </div>
+          <button type="button" onclick="state.eligibleOnly=!state.eligibleOnly; renderView();"
+            class="h-9 px-3 rounded-xl text-xs font-semibold border transition inline-flex items-center gap-1.5 ${state.eligibleOnly ? 'tint-primary tint-primary-border' : 'bg-[var(--content)] border-[var(--border)]'}">
+            ${state.eligibleOnly ? ICON.check : ''} ${state.eligibleOnly ? `Eligible + Common (${p.first})` : 'Full Program'}
+          </button>
+          <button type="button" onclick="state.offsiteOnly=!state.offsiteOnly; renderView();"
+            class="h-9 px-3 rounded-xl text-xs font-semibold border transition inline-flex items-center gap-1.5 ${state.offsiteOnly ? 'tint-link tint-link-border' : 'bg-[var(--content)] border-[var(--border)]'}">
+            ${ICON.bus} Offsite
+          </button>
+          <button type="button" onclick="state.fcfsOnly=!state.fcfsOnly; renderView();"
+            class="h-9 px-3 rounded-xl text-xs font-semibold border transition inline-flex items-center gap-1.5 ${state.fcfsOnly ? 'nav-pill-active border-transparent' : 'bg-[var(--content)] border-[var(--border)]'}">
+            ${ICON.trophy} Activities
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          ${categories.map(c => `
+            <button type="button" onclick="state.categoryFilter='${c}'; renderView();"
+              class="px-3 py-1 rounded-full text-xs whitespace-nowrap border transition font-medium ${state.categoryFilter === c ? 'bg-[var(--foreground)] text-[var(--background)] border-transparent' : 'bg-[var(--content)] border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
+              ${c}
+            </button>`).join('')}
+        </div>
+      </div>
+
+      <div id="programList">${state.programView === 'timeline' ? renderHorizontalTimeline(filtered, p) : renderTimelineGroups(filtered, p)}</div>
+    </div>`;
+}
+
+function renderMySchedule() {
+  const p = isAdmin() ? FAMILY[0] : getActivePerson();
+  const ids = getPersonScheduleIds(p.id);
+  const mySessions = SESSIONS.filter(s => ids.has(s.id));
+  const conflictCount = mySessions.filter(s => getConflicts(p.id, s).length > 0).length;
+
+  return `
+    <div class="space-y-4">
+      <div class="card-elevated rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">${esc(p.name)}’s Schedule</h1>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            ${mySessions.length} saved · ${esc(p.subGroup)}
+            ${conflictCount ? ` · <span class="text-[var(--warning)] font-semibold">${conflictCount} overlapping item(s)</span>` : ''}
+          </p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          ${bookmarkHistory.length ? `
+            <button type="button" onclick="undoBookmarkEntry()"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold border tint-primary-border tint-primary hover:opacity-85 transition inline-flex items-center gap-1"
+              title="Undo last bookmark change (Ctrl/Cmd+Z)">
+              ↩ Undo (${bookmarkHistory.length})
+            </button>` : ''}
+          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+            ${['All', ...DAYS.map(d => d.key)].map(d => `
+              <button type="button" onclick="state.scheduleDay='${d}'; renderView();"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${state.scheduleDay === d ? 'nav-pill-active border-transparent' : 'bg-[var(--content)] border-[var(--border)]'}">${d}</button>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      ${DAYS.filter(d => state.scheduleDay === 'All' || state.scheduleDay === d.key).map(d => {
+        const list = mySessions.filter(s => s.day === d.key);
+        if (!list.length) return '';
+        return `
+          <section class="space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${d.label} · ${d.date}</span>
+              <div class="flex-1 h-px bg-[var(--card-border)]"></div>
+            </div>
+            ${renderTimelineGroups(list, p)}
+          </section>`;
+      }).join('') || `<div class="card-elevated rounded-2xl p-8 text-center text-sm text-[var(--muted-foreground)]">No sessions saved yet. Browse the Program tab to build your schedule.</div>`}
+    </div>`;
+}
+
+function renderFamilyHub() {
+  const actor = isAdmin() ? FAMILY[0] : getActivePerson();
+  const day = state.familyDay;
+  const dayCommon = SESSIONS.filter(s => s.day === day && s.isCommon && ['s2','s12','s31','s42','s51','s72','s75','s79'].includes(s.id));
+
+  // Build sorted time slots for "By Time" view
+  const activeTimeSlots = [...new Set(
+    FAMILY.flatMap(m => SESSIONS.filter(s => s.day === day && getPersonScheduleIds(m.id).has(s.id)).map(s => s.startMin))
+  )].sort((a,b) => a - b);
+
+  return `
+    <div class="space-y-4">
+      <div class="card-elevated rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight">Haddad Family Hub</h1>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">
+              Everyone can view all 6 family schedules. Parents manage selections for kids <strong>under 13</strong> (Sami & Noor); ages 13+ self-manage.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="inline-flex p-0.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+              <button type="button" onclick="state.familyView='grid'; renderView();" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${state.familyView === 'grid' ? 'bg-[var(--card)] shadow-sm text-[var(--foreground)]' : 'text-[var(--muted-foreground)]'}">By Person</button>
+              <button type="button" onclick="state.familyView='time'; renderView();" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${state.familyView === 'time' ? 'bg-[var(--card)] shadow-sm text-[var(--foreground)]' : 'text-[var(--muted-foreground)]'}">By Time</button>
+            </div>
+            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+              ${DAYS.map(d => `<button type="button" onclick="state.familyDay='${d.key}'; renderView();" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition ${state.familyDay === d.key ? 'nav-pill-active border-transparent' : 'bg-[var(--content)] border-[var(--border)]'}">${d.label}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        ${dayCommon.length ? `
+          <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-2.5 text-xs flex flex-wrap items-center gap-1.5">
+            <span class="font-semibold inline-flex items-center gap-1 mr-1">${ICON.sparkles} Together (${day}):</span>
+            ${dayCommon.map(s => `<button type="button" onclick="openModal('${s.id}')" class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition">${esc(s.title)} · ${s.startLabel}</button>`).join('')}
+          </div>` : ''}
+      </div>
+
+      ${state.familyView === 'grid' ? `
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${FAMILY.map(member => {
+            const ids = getPersonScheduleIds(member.id);
+            const list = SESSIONS.filter(s => s.day === day && ids.has(s.id)).sort((a,b) => a.startMin - b.startMin);
+            const editable = canManageChild(actor, member);
+            return `
+              <div class="card-elevated rounded-2xl overflow-hidden flex flex-col">
+                <div class="p-3.5 border-b border-[var(--card-border)] flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-full text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-sm" style="background:${member.color}">${member.first[0]}</div>
+                    <div class="min-w-0">
+                      <div class="font-bold text-sm truncate">${esc(member.name)}</div>
+                      <div class="text-xs text-[var(--muted-foreground)]">${esc(member.subGroup)}${member.sharedEmail && member.age < 13 ? ' · Shared email' : ''}</div>
+                    </div>
+                  </div>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium shrink-0 ${member.id === actor.id ? 'tint-primary' : editable ? 'tint-success' : 'bg-[var(--content)] text-[var(--muted-foreground)]'}">
+                    ${member.id === actor.id ? 'You' : editable ? `${ICON.check} Manage` : `${ICON.lock} View`}
+                  </span>
+                </div>
+                <div class="p-2.5 space-y-1.5 flex-1">
+                  ${list.length ? list.map(s => {
+                    const st = getPersonFcfsStatus(s.id, member.id);
+                    return `
+                      <div onclick="openModal('${s.id}')" class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer text-xs flex items-start justify-between gap-2 transition">
+                        <div class="min-w-0">
+                          <div class="font-semibold tabular-nums">${s.startLabel}–${s.endLabel}${s.isLateNight ? ' · Late' : ''}</div>
+                          <div class="font-medium truncate mt-0.5">${esc(s.title)}</div>
+                          <div class="text-[var(--muted-foreground)] truncate mt-0.5">${esc(s.isOffsite && s.venueDetail ? s.venueDetail : s.room)}</div>
+                        </div>
+                        ${st?.status === 'waitlisted' ? `<span class="px-1.5 py-0.5 rounded-md tint-warning font-semibold shrink-0">WL#${st.position}</span>` :
+                          st?.status === 'confirmed' ? `<span class="px-1.5 py-0.5 rounded-md tint-success font-semibold shrink-0">In</span>` :
+                          s.isCommon ? `<span class="px-1.5 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] shrink-0">All</span>` : ''}
+                      </div>`;
+                  }).join('') : `<div class="text-xs text-[var(--muted-foreground)] p-4 text-center">No sessions on ${day}.</div>`}
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+      ` : `
+        <div class="space-y-2.5">
+          ${activeTimeSlots.map(startMin => {
+            const firstS = SESSIONS.find(s => s.day === day && s.startMin === startMin);
+            return `
+              <div class="card-elevated rounded-2xl p-3.5 space-y-2.5">
+                <div class="text-xs font-bold tabular-nums flex items-center gap-1.5">${ICON.clock} ${esc(firstS.startLabel)}${firstS.isLateNight ? ' · Late Night' : ''}</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  ${FAMILY.map(m => {
+                    const hit = SESSIONS.filter(s => s.day === day && getPersonScheduleIds(m.id).has(s.id) && s.startMin === startMin)[0];
+                    if (!hit) return '';
+                    return `
+                      <div onclick="openModal('${hit.id}')" class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer text-xs flex items-start gap-2.5 transition">
+                        <span class="w-6 h-6 rounded-full text-white font-bold flex items-center justify-center shrink-0" style="background:${m.color}">${m.first[0]}</span>
+                        <div class="min-w-0">
+                          <div class="font-semibold truncate">${esc(m.first)} · ${esc(hit.title)}</div>
+                          <div class="text-[var(--muted-foreground)] truncate">${esc(hit.isOffsite && hit.venueDetail ? hit.venueDetail : hit.room)}</div>
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>`;
+          }).join('') || `<div class="card-elevated rounded-2xl p-6 text-center text-sm text-[var(--muted-foreground)]">No family sessions on ${day}.</div>`}
+        </div>
+      `}
+    </div>`;
+}
+
+function renderMessages() {
+  const list = getMessagesForActiveProfile();
+  const unread = list.filter(m => !state.readMessageIds.has(m.id)).length;
+  return `
+    <div class="space-y-4">
+      <div class="card-elevated rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">Messages & Alerts</h1>
+          <p class="text-xs text-[var(--muted-foreground)]">${isAdmin() ? 'All sent broadcasts.' : `Showing alerts for ${esc(getActivePerson().name)}.`}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          ${unread ? `<button type="button" onclick="getMessagesForActiveProfile().forEach(m => state.readMessageIds.add(m.id)); renderAll();" class="h-8 px-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold">Mark all read</button>` : ''}
+          <button type="button" onclick="setTab('admin'); state.adminSubTab='broadcast'; renderView();" class="h-8 px-3 rounded-xl nav-pill-active text-xs font-semibold inline-flex items-center gap-1.5">${ICON.send} New Broadcast</button>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        ${list.map(m => {
+          const isUnread = !state.readMessageIds.has(m.id);
+          return `
+            <div onclick="state.readMessageIds.add('${m.id}'); renderAll();"
+              class="card-elevated rounded-2xl p-4 space-y-2 cursor-pointer transition ${m.priority === 'urgent' ? 'tint-error-border' : ''}">
+              <div class="flex items-start justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2 flex-wrap">
+                  ${isUnread ? `<span class="w-2 h-2 rounded-full bg-[var(--primary)] shrink-0"></span>` : ''}
+                  <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${m.priority === 'urgent' ? 'tint-error' : 'bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)]'}">${m.priority === 'urgent' ? 'Urgent' : 'Standard'}</span>
+                  <span class="font-bold text-sm">${esc(m.title)}</span>
+                </div>
+                <span class="text-xs text-[var(--muted-foreground)]">${esc(m.sentAt)}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${esc(m.body)}</p>
+              <div class="text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-x-4 gap-y-1">
+                  <span>Audience: <strong class="text-[var(--foreground)]">${esc(m.targetValue)}</strong></span>
+                  ${m.dedupNote ? `<span class="inline-flex items-center gap-1">${ICON.mail} ${esc(m.dedupNote)}</span>` : ''}
+                </div>
+                ${(() => {
+                  const ref = SESSIONS.find(s => m.title.toLowerCase().includes('teen olympics') && s.id === 's50')
+                    || SESSIONS.find(s => m.title.toLowerCase().includes('adya olympics') && s.id === 's43')
+                    || SESSIONS.find(s => m.body.toLowerCase().includes('bowling') && s.id === 's48');
+                  return ref ? `<button type="button" onclick="event.stopPropagation(); openModal('${ref.id}')" class="px-2.5 py-1 rounded-lg tint-primary font-semibold inline-flex items-center gap-1 hover:opacity-85">${ICON.calendar} View ${esc(ref.title)}</button>` : '';
+                })()}
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+function renderInfo() {
+  const rooms = [...new Set(SESSIONS.filter(s => !s.isOffsite).map(s => s.room))].sort();
+  const outings = SESSIONS.filter(s => s.isOffsite);
+  const selectedRoomEvents = state.selectedRoom ? SESSIONS.filter(s => s.room === state.selectedRoom) : [];
+
+  return `
+    <div class="space-y-4">
+      <div class="card-elevated rounded-2xl p-4">
+        <h1 class="text-base sm:text-lg font-bold tracking-tight">Venue, Rooms & Essentials</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Sheraton Grand Chicago Riverwalk · Nov 25–29, 2026 · Tap any room to see its scheduled events.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="card-elevated rounded-2xl p-4 space-y-3">
+          <h2 class="text-sm font-bold flex items-center gap-2">${ICON.pin} Hotel Meeting Rooms</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${rooms.map(r => {
+              const count = SESSIONS.filter(s => s.room === r).length;
+              const active = state.selectedRoom === r;
+              return `<button type="button" onclick="state.selectedRoom='${active ? '' : r}'; renderView();"
+                class="text-left p-3 rounded-xl border text-xs transition ${active ? 'nav-pill-active border-transparent' : 'bg-[var(--content)] border-[var(--card-border)] hover:border-[var(--primary)]'}">
+                <div class="font-semibold">${esc(r)}</div>
+                <div class="${active ? 'opacity-85' : 'text-[var(--muted-foreground)]'} mt-0.5">${count} event${count === 1 ? '' : 's'}</div>
+              </button>`;
+            }).join('')}
+          </div>
+          ${selectedRoomEvents.length ? `
+            <div class="pt-3 border-t border-[var(--card-border)] space-y-1.5">
+              <div class="text-xs font-bold">Events in ${esc(state.selectedRoom)}</div>
+              ${selectedRoomEvents.map(s => `<div onclick="openModal('${s.id}')" class="p-2 rounded-lg bg-[var(--content)] text-xs cursor-pointer hover:ring-1 hover:ring-[var(--primary)] flex justify-between gap-2">
+                <span class="truncate font-medium">${esc(s.title)}</span>
+                <span class="text-[var(--muted-foreground)] shrink-0">${s.day} ${s.startLabel}</span>
+              </div>`).join('')}
+            </div>` : ''}
+        </div>
+
+        <div class="space-y-4">
+          <div class="card-elevated rounded-2xl p-4 space-y-2.5">
+            <h2 class="text-sm font-bold flex items-center gap-2">${ICON.bus} Offsite Outings & Meetups</h2>
+            <div class="space-y-2">
+              ${outings.map(s => `
+                <div onclick="openModal('${s.id}')" class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer text-xs transition">
+                  <div class="font-semibold">${esc(s.title)} <span class="font-normal text-[var(--muted-foreground)]">(${s.day} · ${s.startLabel})</span></div>
+                  <div class="text-[var(--muted-foreground)] mt-0.5">${esc(s.venueDetail)} · ${esc(s.departureTime || s.meetupPoint)}</div>
+                </div>`).join('')}
+            </div>
+          </div>
+
+          <div class="card-elevated rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-[var(--content)]">
+              <div class="font-bold mb-1">Hospitality Suite</div>
+              <div class="text-[var(--muted-foreground)]">Sheraton Ballrooms 1–3 · Breakfast 8–11 AM, Maté Time afternoons, Late Night Dinner 12–2 AM.</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[var(--content)]">
+              <div class="font-bold mb-1">Accessibility & Policy</div>
+              <div class="text-[var(--muted-foreground)]">Use the <strong>A− / A / A+</strong> text controls in the profile menu to adjust reading size. Activities allow anytime cancellation.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function getBroadcastPreview() {
+  const sel = document.getElementById('bcTarget');
+  if (!sel) return { count: 0, note: '' };
+  const [type, val] = sel.value.split('|');
+  if (type === 'all') return { count: 6, note: '1 consolidated email sent to haddad.family@example.com (covers 4 members).' };
+  if (type === 'parents_of_age') return { count: 2, note: 'Deduplicated to 1 email: haddad.family@example.com (Layla & Tariq for Sami & Noor).' };
+  if (type === 'parents_and_group') return { count: 3, note: 'Maya + Layla & Tariq (parents of Teen).' };
+  if (type === 'age_group' && val === 'KIDS') return { count: 2, note: '1 consolidated email sent to haddad.family@example.com for Sami & Noor.' };
+  if (type === 'age_group' && val === 'ADYA') return { count: 1, note: 'Sent to Rami Haddad (ADYA 18–39).' };
+  if (type === 'age_group' && val === 'ADULTS') return { count: 2, note: '1 consolidated email sent to haddad.family@example.com for Layla & Tariq (40+).' };
+  if (type === 'fcfs_confirmed') {
+    const n = getFcfsConfig(val)?.confirmed.length || 0;
+    return { count: n, note: `${n} confirmed participant(s) in this activity.` };
+  }
+  if (type === 'fcfs_waitlist') {
+    const n = getFcfsConfig(val)?.waitlist.length || 0;
+    return { count: n, note: `${n} waitlisted participant(s) in this activity.` };
+  }
+  return { count: 0, note: '' };
+}
+
+function updateBroadcastPreview() {
+  const el = document.getElementById('bcPreview');
+  if (!el) return;
+  const info = getBroadcastPreview();
+  el.innerHTML = `<strong class="text-[var(--foreground)]">${info.count} profile(s) matched</strong> · ${esc(info.note)}`;
+}
+
+function renderAdmin() {
+  const candidates = SESSIONS.filter(s => s.isOffsite || s.fcfsDefault || state.activityConfigs[s.id]?.enabled || s.title.toLowerCase().includes('tournament') || s.title.toLowerCase().includes('luncheon') || s.title.toLowerCase().includes('self defense'));
+  const selectedId = state.adminSelectedFcfsId;
+  const selSession = SESSIONS.find(s => s.id === selectedId) || SESSIONS.find(s => s.id === 's50');
+  if (!state.activityConfigs[selSession.id]) {
+    state.activityConfigs[selSession.id] = { enabled: false, maxSpots: 20, allowParentGuardian: false, parentCountsTowardCap: false, confirmed: [], waitlist: [] };
+  }
+  const cfg = state.activityConfigs[selSession.id];
+  const used = getSpotsUsed(cfg);
+  const pct = Math.min(100, Math.round((used / cfg.maxSpots) * 100));
+
+  return `
+    <div class="space-y-4">
+      <div class="card-elevated rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">${ICON.shield} Admin Console</h1>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Olympics are pre-configured as Activities. Cancel/remove a confirmed person to test instant auto-confirm waitlist promotion.</p>
+        </div>
+        <div class="inline-flex p-0.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+          <button type="button" onclick="state.adminSubTab='fcfs'; renderView();" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.adminSubTab === 'fcfs' ? 'bg-[var(--card)] shadow-sm text-[var(--foreground)]' : 'text-[var(--muted-foreground)]'}">Activities Manager</button>
+          <button type="button" onclick="state.adminSubTab='broadcast'; renderView();" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.adminSubTab === 'broadcast' ? 'bg-[var(--card)] shadow-sm text-[var(--foreground)]' : 'text-[var(--muted-foreground)]'}">Broadcast Composer</button>
+        </div>
+      </div>
+
+      ${state.adminSubTab === 'fcfs' ? `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+          <div class="card-elevated rounded-2xl p-3 space-y-1.5">
+            <div class="text-xs font-bold text-[var(--muted-foreground)] px-1.5 pb-1">Activities</div>
+            ${candidates.map(s => {
+              const isOn = !!state.activityConfigs[s.id]?.enabled;
+              return `
+                <button type="button" onclick="state.adminSelectedFcfsId='${s.id}'; renderView();"
+                  class="w-full text-left p-2.5 rounded-xl border text-xs transition ${selectedId === s.id ? 'tint-primary tint-primary-border' : 'border-transparent hover:bg-[var(--content)]'}">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold truncate">${esc(s.title)}</span>
+                    <span class="px-1.5 py-0.5 rounded-full text-xs shrink-0 font-semibold ${isOn ? 'tint-success' : 'bg-[var(--content)] text-[var(--muted-foreground)]'}">${isOn ? 'ON' : 'Off'}</span>
+                  </div>
+                  <div class="text-[var(--muted-foreground)] mt-0.5">${s.day} · ${s.startLabel}</div>
+                </button>`;
+            }).join('')}
+          </div>
+
+          <div class="lg:col-span-2 card-elevated rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-start justify-between gap-3 flex-wrap">
+              <div>
+                <button type="button" onclick="openModal('${selSession.id}')" class="text-left group">
+                  <h2 class="text-base sm:text-lg font-bold group-hover:text-[var(--primary)] transition">${esc(selSession.title)}</h2>
+                </button>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span>${selSession.day} · ${selSession.startLabel}–${selSession.endLabel} · ${esc(selSession.ageGroup)}</span>
+                  <button type="button" onclick="openModal('${selSession.id}')" class="text-[var(--link)] font-semibold hover:underline">View details & photos →</button>
+                </div>
+              </div>
+              <button type="button" onclick="state.activityConfigs['${selSession.id}'].enabled=!state.activityConfigs['${selSession.id}'].enabled; renderAll();"
+                class="flex items-center gap-2.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                <span>Activity Enabled</span>
+                <span class="switch-track ${cfg.enabled ? 'on' : ''}"><span class="switch-thumb"></span></span>
+              </button>
+            </div>
+
+            <!-- Capacity Bar -->
+            <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold">Spots Filled</span>
+                <span class="font-bold tabular-nums">${used} / ${cfg.maxSpots} (${pct}%)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[var(--card)] overflow-hidden">
+                <div class="h-full rounded-full transition-all" style="width:${pct}%; background:${used >= cfg.maxSpots ? 'var(--warning)' : 'var(--primary)'}"></div>
+              </div>
+            </div>
+
+            <!-- Rule Toggles -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+                <label class="font-bold block" for="maxSpotsInput">Max Spots</label>
+                <input id="maxSpotsInput" type="number" min="1" max="500" value="${cfg.maxSpots}"
+                  onchange="state.activityConfigs['${selSession.id}'].maxSpots=Math.max(1,parseInt(this.value)||1); renderAll();"
+                  class="w-full h-8 px-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-mono" />
+              </div>
+              <button type="button" onclick="state.activityConfigs['${selSession.id}'].allowParentGuardian=!state.activityConfigs['${selSession.id}'].allowParentGuardian; renderAll();"
+                class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] flex items-center justify-between gap-2 text-left">
+                <span><strong class="block">Parent Join</strong><span class="text-[var(--muted-foreground)]">Allow w/ child</span></span>
+                <span class="switch-track ${cfg.allowParentGuardian ? 'on' : ''}"><span class="switch-thumb"></span></span>
+              </button>
+              <button type="button" ${!cfg.allowParentGuardian ? 'disabled' : ''} onclick="state.activityConfigs['${selSession.id}'].parentCountsTowardCap=!state.activityConfigs['${selSession.id}'].parentCountsTowardCap; renderAll();"
+                class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] flex items-center justify-between gap-2 text-left ${!cfg.allowParentGuardian ? 'opacity-45 cursor-not-allowed' : ''}">
+                <span><strong class="block">Counts in Cap</strong><span class="text-[var(--muted-foreground)]">Uses 1 spot</span></span>
+                <span class="switch-track ${cfg.parentCountsTowardCap ? 'on' : ''}"><span class="switch-thumb"></span></span>
+              </button>
+            </div>
+
+            <!-- Rosters -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+              <div class="space-y-2">
+                <div class="text-xs font-bold flex items-center justify-between"><span>Confirmed Roster</span><span class="text-[var(--muted-foreground)]">${cfg.confirmed.length}</span></div>
+                <div class="space-y-1.5">
+                  ${cfg.confirmed.length ? cfg.confirmed.map(e => {
+                    const a = ATTENDEE_MAP[e.attendeeId];
+                    return `<div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] flex items-center justify-between gap-2 text-xs">
+                      <div class="min-w-0 truncate">
+                        <strong>${esc(a.name)}</strong> <span class="text-[var(--muted-foreground)]">(${a.age})</span>
+                        ${e.isParent ? ' <span class="px-1.5 py-0.5 rounded tint-primary">Parent</span>' : ''}
+                        ${e.promoted ? ' <span class="px-1.5 py-0.5 rounded tint-success font-semibold">Auto</span>' : ''}
+                      </div>
+                      <button type="button" onclick="cancelFcfs('${selSession.id}','${e.attendeeId}',true)" class="px-2 py-1 rounded-lg tint-error font-semibold shrink-0 hover:opacity-80">Remove</button>
+                    </div>`;
+                  }).join('') : `<div class="text-xs text-[var(--muted-foreground)] p-3 rounded-xl bg-[var(--content)] text-center">No confirmed spots yet.</div>`}
+                </div>
+              </div>
+              <div class="space-y-2">
+                <div class="text-xs font-bold flex items-center justify-between"><span>Waitlist (Auto-Confirm)</span><span class="text-[var(--muted-foreground)]">${cfg.waitlist.length}</span></div>
+                <div class="space-y-1.5">
+                  ${cfg.waitlist.length ? cfg.waitlist.map((e, i) => {
+                    const a = ATTENDEE_MAP[e.attendeeId];
+                    return `<div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] flex items-center justify-between gap-2 text-xs">
+                      <div class="min-w-0 truncate"><span class="font-mono font-bold mr-1">#${i+1}</span>${esc(a.name)} <span class="text-[var(--muted-foreground)]">(${a.age})</span></div>
+                      <button type="button" onclick="cancelFcfs('${selSession.id}','${e.attendeeId}',true)" class="px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] shrink-0">Drop</button>
+                    </div>`;
+                  }).join('') : `<div class="text-xs text-[var(--muted-foreground)] p-3 rounded-xl bg-[var(--content)] text-center">Waitlist is empty.</div>`}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ` : `
+        <form onsubmit="sendBroadcast(event)" class="card-elevated rounded-2xl p-5 space-y-4 max-w-2xl">
+          <h2 class="text-sm font-bold flex items-center gap-2">${ICON.send} Compose Targeted Broadcast</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <label class="space-y-1.5 block">
+              <span class="font-bold">Target Audience</span>
+              <select id="bcTarget" onchange="updateBroadcastPreview()" class="w-full h-9 px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]">
+                <option value="all|All Attendees">All Attendees</option>
+                <option value="age_group|KIDS">Kids (4–11)</option>
+                <option value="parents_of_age|KIDS">Parents of Kids (4–11) — Deduped</option>
+                <option value="parents_and_group|TEENS">Teens (12–17) + Parents</option>
+                <option value="age_group|ADYA">Young Adults / ADYA (18–39)</option>
+                <option value="age_group|ADULTS">Adults (40+)</option>
+                <option value="fcfs_confirmed|s43">ADYA Olympics — Confirmed</option>
+                <option value="fcfs_waitlist|s50">Teen Olympics — Waitlist</option>
+              </select>
+            </label>
+            <label class="space-y-1.5 block">
+              <span class="font-bold">Priority</span>
+              <select id="bcPriority" class="w-full h-9 px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]">
+                <option value="standard">Standard (Inbox + Push)</option>
+                <option value="urgent">Urgent (Pinned Banner + Push + Email)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)] flex items-start gap-2">
+            ${ICON.mail} <div id="bcPreview"></div>
+          </div>
+
+          <label class="space-y-1.5 block text-xs">
+            <span class="font-bold">Title</span>
+            <input id="bcTitle" required placeholder="e.g., Room Change: Kids Craft moved to Pullman" class="w-full h-9 px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]" />
+          </label>
+          <label class="space-y-1.5 block text-xs">
+            <span class="font-bold">Message</span>
+            <textarea id="bcBody" required rows="3" placeholder="Write the announcement..." class="w-full p-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]"></textarea>
+          </label>
+          <div class="flex justify-end">
+            <button type="submit" class="h-10 px-5 rounded-xl nav-pill-active text-xs font-semibold inline-flex items-center gap-1.5">${ICON.send} Send Broadcast</button>
+          </div>
+        </form>
+      `}
+    </div>`;
+}
+
+function sendBroadcast(e) {
+  e.preventDefault();
+  const [targetType, targetValue] = document.getElementById('bcTarget').value.split('|');
+  const priority = document.getElementById('bcPriority').value;
+  const title = document.getElementById('bcTitle').value.trim();
+  const body = document.getElementById('bcBody').value.trim();
+  if (!title || !body) return;
+  state.messages.unshift({
+    id: 'm' + (++seqTs), title, body, priority, targetType, targetValue, sentAt: 'Just now',
+    dedupNote: targetType.includes('parents') ? 'Deduplicated: 1 email sent to haddad.family@example.com.' : 'Delivered via In-App + Push + Email fallback.'
+  });
+  showToast('Broadcast sent!', `Delivered to ${targetValue}${priority === 'urgent' ? ' (Urgent banner pinned)' : ''}.`, 'success');
+  document.getElementById('bcTitle').value = '';
+  document.getElementById('bcBody').value = '';
+  renderAll();
+}
+
+function renderModal(sessionId) {
+  const s = SESSIONS.find(x => x.id === sessionId);
+  if (!s) return;
+  const actor = isAdmin() ? FAMILY[0] : getActivePerson();
+  const cfg = getFcfsConfig(s.id);
+  const isFcfs = cfg && cfg.enabled;
+  const managedChildren = actor.role === 'parent' ? FAMILY.filter(f => f.age < 13) : [];
+  const familyTargets = isFcfs ? FAMILY.filter(f => canManageChild(actor, f)) : [actor, ...managedChildren];
+  const barColor = CAT_COLOR[s.category] || 'var(--primary)';
+  const dayObj = DAYS.find(d => d.key === s.day) || { label: s.day, date: '' };
+  const photos = getSessionPhotos(s);
+  const activePhotoIdx = Math.min(state.modalPhotoIdx || 0, photos.length - 1);
+  const signedUp = getSignedUpMembers(s.id);
+  const description = getSessionDescription(s);
+
+  const backLabelMap = {
+    home: 'Home', program: 'Program', schedule: 'My Schedule',
+    family: 'Family Hub', messages: 'Messages', info: 'Venue & Info', admin: 'Admin Console'
+  };
+  const backLabel = backLabelMap[state.activeTab] || 'Back';
+
+  return `
+    <div class="space-y-4 fade-in max-w-3xl mx-auto">
+      <!-- Top Back Bar -->
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" onclick="closeModal()"
+          class="h-9 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold inline-flex items-center gap-1.5 transition">
+          ← Back to ${esc(backLabel)}
+        </button>
+        ${isFcfs
+          ? fcfsPill(s, actor.id)
+          : (state.bookmarks[actor.id]?.has(s.id)
+              ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold tint-primary border tint-primary-border">${ICON.bookmarkFill} In your schedule</span>`
+              : '')}
+      </div>
+
+      <!-- Main Session Detail Card -->
+      <article class="card-elevated rounded-3xl overflow-hidden">
+        <div class="h-1.5 w-full" style="background:${barColor}"></div>
+        <div class="p-4 sm:p-6 space-y-5">
+          <!-- Title & Meta -->
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)] inline-flex items-center gap-1.5 flex-wrap">
+              <span class="w-2 h-2 rounded-full" style="background:${barColor}"></span>
+              <span>${esc(dayObj.label)}, ${esc(dayObj.date)} · ${esc(s.category)}</span>
+              ${s.isLateNight ? `<span class="px-1.5 py-0.5 rounded-full bg-[var(--content)] border border-[var(--card-border)]">Late Night</span>` : ''}
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold leading-snug tracking-tight">${esc(s.title)}</h1>
+            <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+              ${agePill(s)}
+              ${s.modifiers.map(m => `<span class="px-2 py-0.5 rounded-full text-xs font-medium tint-primary">${esc(m)}</span>`).join('')}
+              ${s.isOffsite ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium tint-link border tint-link-border">${ICON.bus} Offsite Outing</span>` : ''}
+              ${s.pricedSeparately ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium tint-warning border tint-warning-border">${ICON.dollar} Priced Separately</span>` : ''}
+            </div>
+          </div>
+
+          <!-- Timeframe & Location Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3.5 rounded-2xl bg-[var(--content)] border border-[var(--card-border)] space-y-1">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)] inline-flex items-center gap-1">${ICON.clock} Timeframe</div>
+              <div class="font-bold text-sm tabular-nums">${esc(s.startLabel)} – ${esc(s.endLabel)}</div>
+              <div class="text-[var(--muted-foreground)]">${esc(dayObj.label)}, ${esc(dayObj.date)} · ${getSessionDurationLabel(s)}${s.isLateNight ? ' (After Midnight)' : ''}</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[var(--content)] border border-[var(--card-border)] space-y-1">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)] inline-flex items-center gap-1">${ICON.pin} Location</div>
+              <div class="font-bold text-sm leading-tight">${esc(s.isOffsite && s.venueDetail ? s.venueDetail : s.room)}</div>
+              <div class="text-[var(--muted-foreground)]">${s.isOffsite && s.meetupPoint ? `${esc(s.meetupPoint)}${s.departureTime ? ' · ' + esc(s.departureTime) : ''}` : 'Sheraton Grand Chicago Riverwalk'}</div>
+            </div>
+          </div>
+
+          <!-- Modify Registration / Schedule (Prominent!) -->
+          ${isFcfs ? `
+            <div class="p-4 rounded-2xl bg-[var(--content)] border tint-primary-border space-y-3">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <div class="text-sm font-bold flex items-center gap-1.5">${ICON.trophy} Modify Activity Registration</div>
+                <span class="text-xs font-semibold tabular-nums">${getSpotsUsed(cfg)} / ${cfg.maxSpots} filled · ${cfg.waitlist.length} waitlisted</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[var(--card)] overflow-hidden">
+                <div class="h-full rounded-full" style="width:${Math.min(100, Math.round(getSpotsUsed(cfg)/cfg.maxSpots*100))}%; background:${getSpotsUsed(cfg)>=cfg.maxSpots?'var(--warning)':'var(--primary)'}"></div>
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)]">
+                Auto-confirm waitlist · Cancel anytime (no cutoff) · Accompanying parent: <strong class="text-[var(--foreground)]">${cfg.allowParentGuardian ? (cfg.parentCountsTowardCap ? 'Allowed (uses 1 spot)' : 'Allowed (no spot used)') : 'Not allowed'}</strong>
+              </div>
+
+              <div class="space-y-2">
+                ${familyTargets.map(member => {
+                  const elig = isPersonEligible(member, s);
+                  const st = getPersonFcfsStatus(s.id, member.id);
+                  const parentCanJoin = member.role === 'parent' && cfg.allowParentGuardian && !elig;
+                  const conflicts = getConflicts(member.id, s);
+                  return `
+                    <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--card-border)] flex items-center justify-between gap-2.5 flex-wrap text-xs">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-8 h-8 rounded-full text-white font-bold flex items-center justify-center shrink-0" style="background:${member.color}">${member.first[0]}</span>
+                        <div class="min-w-0">
+                          <div class="font-bold">${esc(member.name)} <span class="font-normal text-[var(--muted-foreground)]">(${member.age})</span></div>
+                          <div class="text-[var(--muted-foreground)]">
+                            ${st.status === 'confirmed' ? 'Confirmed spot — you can cancel anytime' :
+                              st.status === 'waitlisted' ? `Waitlisted (#${st.position} — auto-confirms if a spot opens)` :
+                              elig ? (st.status === 'open' ? `${st.spotsLeft} spot(s) left` : 'Full — join waitlist') :
+                              parentCanJoin ? 'Eligible as accompanying parent' : 'Outside age group'}
+                            ${conflicts.length ? ` · <span class="text-[var(--warning)]">Overlaps ${esc(conflicts[0].title)}</span>` : ''}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="shrink-0">
+                        ${st.status === 'confirmed' || st.status === 'waitlisted'
+                          ? `<button type="button" onclick="cancelFcfs('${s.id}','${member.id}')" class="h-9 px-3.5 rounded-xl tint-error border tint-error-border font-semibold">${st.status === 'confirmed' ? 'Cancel Spot' : 'Leave Waitlist'}</button>`
+                          : elig
+                            ? `<button type="button" onclick="registerFcfs('${s.id}','${member.id}')" class="h-9 px-4 rounded-xl nav-pill-active font-semibold">${st.status === 'open' ? 'Reserve Spot' : 'Join Waitlist'}</button>`
+                            : parentCanJoin
+                              ? `<button type="button" onclick="registerFcfs('${s.id}','${member.id}',{isParent:true})" class="h-9 px-3.5 rounded-xl nav-pill-active font-semibold">Join as Parent</button>`
+                              : `<span class="text-[var(--muted-foreground)] px-2">Not eligible</span>`}
+                      </div>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+          ` : `
+            <div class="p-4 rounded-2xl bg-[var(--content)] border tint-primary-border space-y-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="text-sm font-bold flex items-center gap-1.5">${ICON.bookmark} Modify Registration / Schedule</div>
+                ${bookmarkHistory.length ? `<button type="button" onclick="undoBookmarkEntry()" class="px-2.5 py-1 rounded-lg tint-primary border tint-primary-border text-xs font-semibold hover:opacity-85 transition">↩ Undo</button>` : ''}
+              </div>
+              <div class="space-y-2">
+                ${[actor, ...managedChildren.filter(c => c.id !== actor.id)].map(member => {
+                  const saved = (state.bookmarks[member.id] || new Set()).has(s.id);
+                  const conflicts = getConflicts(member.id, s);
+                  return `
+                    <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--card-border)] flex items-center justify-between gap-2.5 text-xs">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-8 h-8 rounded-full text-white font-bold flex items-center justify-center shrink-0" style="background:${member.color}">${member.first[0]}</span>
+                        <div class="min-w-0">
+                          <div class="font-bold">${esc(member.name)} <span class="font-normal text-[var(--muted-foreground)]">(${member.age})</span></div>
+                          ${conflicts.length && !saved ? `<div class="text-[var(--warning)]">Overlaps: ${esc(conflicts[0].title)}</div>` : `<div class="text-[var(--muted-foreground)]">${saved ? 'Registered in schedule' : (member.age < 13 && member.id !== actor.id ? 'Parent managed · Not added yet' : 'Not added yet')}</div>`}
+                        </div>
+                      </div>
+                      <button type="button" onclick="toggleBookmark('${s.id}','${member.id}')"
+                        class="h-9 px-3.5 rounded-xl font-semibold inline-flex items-center gap-1.5 transition shrink-0 ${saved ? 'tint-error border tint-error-border' : 'nav-pill-active'}">
+                        ${saved ? 'Remove' : `${ICON.plus} Add`}
+                      </button>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+          `}
+
+          <!-- Description -->
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Description</div>
+            <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">${esc(description)}</p>
+            ${s.notes && !description.includes(s.notes) ? `<p class="text-xs text-[var(--muted-foreground)] pt-0.5">Note: ${esc(s.notes)}</p>` : ''}
+          </div>
+
+          <!-- Who's Signed Up (Family) -->
+          <div class="space-y-2 border-t border-[var(--card-border)] pt-4">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold uppercase tracking-wide text-[var(--muted-foreground)] inline-flex items-center gap-1">${ICON.users} Family Signed Up</span>
+              <span class="text-[var(--muted-foreground)]">${signedUp.length} member${signedUp.length === 1 ? '' : 's'}</span>
+            </div>
+            ${signedUp.length
+              ? `<div class="flex flex-wrap gap-1.5">
+                  ${signedUp.map(({ member, status, label }) => `
+                    <span class="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-[var(--content)] border ${status === 'waitlisted' ? 'tint-warning-border' : status === 'confirmed' ? 'tint-success-border' : 'border-[var(--card-border)]'} text-xs">
+                      <span class="w-5 h-5 rounded-full text-white text-[10px] font-bold inline-flex items-center justify-center" style="background:${member.color}">${member.first[0]}</span>
+                      <span class="font-semibold">${esc(member.first)}</span>
+                      <span class="text-[11px] ${status === 'waitlisted' ? 'text-[var(--warning)]' : status === 'confirmed' ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${esc(label)}</span>
+                    </span>`).join('')}
+                </div>`
+              : `<div class="text-xs text-[var(--muted-foreground)]">No family members are signed up for this session yet.</div>`}
+          </div>
+
+          <!-- Interactive Photos Gallery -->
+          <div class="space-y-2 border-t border-[var(--card-border)] pt-4">
+            <div class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Photos</div>
+            <div class="aspect-[16/9] w-full max-h-56 overflow-hidden rounded-2xl border border-[var(--card-border)]">
+              ${renderPhotoArt(photos[activePhotoIdx], true)}
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              ${photos.map((ph, idx) => `
+                <button type="button" onclick="state.modalPhotoIdx=${idx}; renderView();"
+                  class="photo-thumb aspect-[16/10] w-full rounded-xl overflow-hidden border-2 ${idx === activePhotoIdx ? 'border-[var(--primary)]' : 'border-transparent opacity-80 hover:opacity-100'}">
+                  ${renderPhotoArt(ph, false)}
+                </button>`).join('')}
+            </div>
+            <div class="text-[11px] text-[var(--muted-foreground)]">Illustrative preview photos for this session & venue (offline-safe).</div>
+          </div>
+        </div>
+      </article>
+    </div>`;
+}
+
+function renderView() {
+  renderUrgentBanner();
+  const root = document.getElementById('viewRoot');
+  if (state.modalSessionId) {
+    root.innerHTML = renderModal(state.modalSessionId);
+    return;
+  }
+  if (state.activeTab === 'home') root.innerHTML = renderHome();
+  else if (state.activeTab === 'program') root.innerHTML = renderProgram();
+  else if (state.activeTab === 'schedule') root.innerHTML = renderMySchedule();
+  else if (state.activeTab === 'family') root.innerHTML = renderFamilyHub();
+  else if (state.activeTab === 'messages') root.innerHTML = renderMessages();
+  else if (state.activeTab === 'info') root.innerHTML = renderInfo();
+  else if (state.activeTab === 'admin') {
+    root.innerHTML = renderAdmin();
+    updateBroadcastPreview();
+  }
+}
+
+function renderAll() {
+  applyBrandPalette();
+  applyTextSize();
+  renderProfileSwitcher();
+  renderNav();
+  renderUrgentBanner();
+  renderView();
+}
+
+renderAll();
+</script>
+</body>
+</html>
