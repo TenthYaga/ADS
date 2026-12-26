@@ -1,4 +1,4 @@
-# ADS Convention App Prototype
+# ADS Conventions App Prototype
 
 Interactive prototype for the American Druze Society Thanksgiving Convention (loaded with the Nov 25–29, 2026 Chicago program).
 

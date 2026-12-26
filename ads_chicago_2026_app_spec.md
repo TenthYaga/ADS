@@ -1,4 +1,4 @@
-# ADS Chicago 2026 Convention App — Product & Technical Specification
+# ADS Conventions App — Product & Technical Specification
 
 > [!NOTE]
 > Grounded in the uploaded **ADS Chicago 2026** program (`Wed Nov 25 – Sun Nov 29, 2026`, Sheraton Grand Chicago Riverwalk + offsite outings). **Explicitly out of scope:** meal tickets and general room-capacity tracking.
