@@ -123,7 +123,11 @@ Only sessions marked `type = activity` with `pre_reg_enabled = true` enforce spo
 * **Essentials Hub:** FAQ, dress codes, shuttle/bus info, quiet/reflection rooms, parking, help desk & first-aid contacts.
 * **Accessibility:** **Large Text / High Contrast** toggle persisted per device, plus **Printable Daily Schedule (PDF)** export for attendees who prefer paper.
 * **Phase 2 Community & Engagement Extras:** Session ratings & feedback, opt-in **adult-only** networking directory, and questions to the convention administrators.
-* **Phase 3 Safety, Media & Wayfinding Extras:** Moderated photo wall/gallery and interactive floor-plan routing *(plus Kids’ room QR/PIN check-in & pickup log under Family Hub)*.
+* **Phase 3 Safety, Media, Social & Wayfinding Extras:**
+  * Kids’ room QR/PIN check-in & authorized pickup log *(under Family Hub)*, moderated photo wall/gallery, and interactive floor-plan routing.
+  * **Opt-In Mini Profiles (`13+`):** Attendees aged `13+` can add info about themselves to break the ice within their age group (display name—defaulting to *First Name + Last Initial* for minors `13–17`—chapter/city, short bio, interest tags, and a **multiple-choice field to select which conventions they’ve attended in the past 5 years**, with entries **pre-populated by an admin**). Strictly excludes email, phone number, address, and external social handles for minors.
+  * **Age-Group Group Chat (`13+`):** Group chat **only** (no 1-on-1 DMs), strictly isolated by age group: **single room for Teens (`13–17`)**, one room for **ADYA (`18–39`)**, and one room for **Adults (`40+`)**. Requires first-time acceptance of community guidelines, rate limits spam, and automatically archives rooms as read-only after the convention ends.
+  * **Flagging, Auto-Hide & Moderation:** Any message can be flagged with a quick reason (`Inappropriate`, `Harassment / Bullying`, `Spam`, `Personal Info`, `Other`). Messages receiving **2 unique flags** are **automatically hidden** pending admin review. Admins can dismiss the flag, **remove the message**, or **block the sender from chat** (blocked senders keep full access to their **schedule, Activities, and alerts**).
 
 ### 4.7 Admin Console & Spreadsheet Importer
 * **Program Spreadsheet Importer (`.xlsx` / `.csv`):**
@@ -134,6 +138,7 @@ Only sessions marked `type = activity` with `pre_reg_enabled = true` enforce spo
   * Allows multiple attendees with the same `email`.
 * **FCFS Activity Manager:** Toggle pre-registration, set `max_spots`, open/close times, `allow_parent_guardian`, `parent_counts_toward_cap`, view/export participant & waitlist rosters, manually promote/remove participants.
 * **Messaging Center:** Compose, target, preview recipient count (including parent-email dedup count), schedule, and send broadcasts.
+* **Phase 3 Chat Moderation Queue & Past Conventions Manager:** Review flagged/auto-hidden messages with surrounding context, dismiss flags, remove messages, block/unblock senders from chat, inspect moderation audit log, and manage the pre-populated **Past 5 Years Conventions** list used in attendee profiles.
 
 ---
 
@@ -145,11 +150,17 @@ erDiagram
     FAMILY ||--o{ FAMILY_LINK : defines
     ATTENDEE ||--o{ FAMILY_LINK : participates
     AGE_GROUP ||--o{ ATTENDEE : classifies
+    ATTENDEE ||--o| ATTENDEE_PROFILE : has
+    CONVENTION_OPTION }o--o{ ATTENDEE_PROFILE : selected_in
     SESSION ||--o| ACTIVITY_CONFIG : extends
     SESSION ||--o{ REGISTRATION : has
     ATTENDEE ||--o{ REGISTRATION : holds
     MESSAGE ||--o{ MESSAGE_DELIVERY : dispatches
     ATTENDEE ||--o{ MESSAGE_DELIVERY : receives
+    CHAT_ROOM ||--o{ CHAT_MESSAGE : contains
+    ATTENDEE ||--o{ CHAT_MESSAGE : sends
+    CHAT_MESSAGE ||--o{ CHAT_FLAG : flagged_by
+    ATTENDEE ||--o{ CHAT_BLOCK : restricted_by
 ```
 
 | Entity | Key Fields |
@@ -163,6 +174,12 @@ erDiagram
 | **`Registration`** | `id`, `session_id`, `attendee_id`, `registered_by_attendee_id`, `is_accompanying_parent`, `status` (`bookmarked` / `confirmed` / `waitlisted` / `cancelled`), `created_at` *(strict FCFS ordering)*, `promoted_at`, `cancelled_at` |
 | **`Message`** | `id`, `title`, `body`, `priority` (`standard` / `urgent`), `target_type` (`all` / `age_group` / `parents_of_age_group` / `session_confirmed` / `session_waitlist` / `category` / `family`), `target_values[]`, `channels[]` (`in_app`, `push`, `email`), `scheduled_for`, `sent_at`, `created_by` |
 | **`MessageDelivery`** | `id`, `message_id`, `attendee_id`, `email_used`, `channel`, `status` (`queued` / `sent` / `delivered` / `failed` / `deduplicated`), `read_at` |
+| **`AttendeeProfile`** *(Phase 3, `13+`)* | `attendee_id` (PK/FK), `display_name`, `chapter_city`, `bio`, `interests[]`, `attended_convention_ids[]` *(multi-select)*, `profile_visible`, `chat_guidelines_accepted_at` |
+| **`ConventionOption`** *(Phase 3)* | `id`, `year`, `city`, `label` *(e.g., `Chicago 2026`)*, `is_active`, `created_by` *(admin-managed past 5 years list)* |
+| **`ChatRoom`** *(Phase 3)* | `id`, `age_group_code` (`TEENS` / `ADYA` / `ADULTS`), `name`, `status` (`open` / `read_only` / `archived`), `opens_at`, `closes_at` |
+| **`ChatMessage`** *(Phase 3)* | `id`, `room_id`, `sender_id`, `body`, `status` (`visible` / `auto_hidden` / `removed`), `unique_flag_count`, `created_at`, `removed_by`, `removed_at` |
+| **`ChatFlag`** *(Phase 3)* | `id`, `message_id`, `reporter_id`, `reason`, `status` (`open` / `dismissed` / `actioned`), `created_at`, `reviewed_by`, `reviewed_at` |
+| **`ChatBlock`** *(Phase 3)* | `id`, `attendee_id`, `room_id` *(nullable = all rooms)*, `reason`, `blocked_by`, `created_at`, `unblocked_at` |
 
 ---
 
@@ -174,6 +191,7 @@ erDiagram
 4. **Shared-email broadcasts:** When a message targets `Parents of Kids 4–8` (or `All`) and two kids share a parent’s email, the parent receives **one** email notification referencing both children rather than duplicates.
 5. **Midnight rollover:** Events starting between `12:00 AM` and `3:59 AM` (e.g., Hospitality Suite `12:00 AM–2:00 AM`) render under the preceding **Convention Day** in both the Program and Family Hub.
 6. **Child privacy:** Attempting to fetch another family’s minor profile or schedule returns `403 Forbidden`.
+7. **Age-group chat isolation & auto-hide (Phase 3):** Teen (`13–17`) accounts cannot read or post in `ADYA` / `Adults` rooms (enforced server-side). A message flagged by **2 unique users** transitions to `auto_hidden` immediately until reviewed. A `ChatBlock` blocks chat access **only**—schedule, Activities, and alerts remain unaffected.
 
 ---
 
@@ -183,14 +201,15 @@ erDiagram
 | :--- | :--- |
 | **MVP (Year 1 Core)** | Magic-link / Google Sign-In with shared-email profile switcher, full age-filtered Program + Tracks (`CORA`, `Fitness`, etc.) + 4:00 AM Convention Day clock, Offsite Outing cards, My Schedule with conflicts & offline cache, **Family Hub** (full family visibility + parent management), **FCFS Pre-Registration** with atomic caps, auto-confirm waitlists & per-activity parent/child toggle, **Admin Console** (`.xlsx`/CSV importers, FCFS manager, targeted messaging with push/email fallback), Essentials Hub + venue map, Large Text mode. |
 | **Phase 2 (Community & On-Site Polish)** | Session ratings & feedback, opt-in adult-only networking directory, questions to the convention administrators, track-coordinator scoped admin roles, printable daily PDF schedules, scheduled morning digest broadcasts, live `.ics` calendar feed subscription. |
-| **Phase 3 (Safety, Media & Wayfinding)** | Kids’ room QR/PIN check-in & authorized pickup log, moderated photo wall/gallery, interactive floor-plan routing. |
+| **Phase 3 (Safety, Media, Social & Wayfinding)** | Kids’ room QR/PIN check-in & authorized pickup log, moderated photo wall/gallery, interactive floor-plan routing, **opt-in `13+` mini profiles (with admin-populated past-5-years conventions multi-select)**, **age-group group chat (`13–17` single room, `18–39`, `40+`)**, **message flagging with auto-hide (2 flags) & admin moderation (remove message / chat-only block)**. |
 
 ---
 
 ## 8. Finalized Decisions
 
 1. **Age boundaries:** `ADYA` = **18–39**, `Adults` = **40+** (no overlap).
-2. **Parent management cutoff:** **`age < 13`** (parents manage selections/FCFS for kids under 13; `13+` self-manage; **all family members** can view every family member’s schedule).
+2. **Parent management cutoff:** **Strict `age < 13`** (parents manage all selections/Activities for ages `0–12`; `13+` self-manage; **all family members** can view every family member’s schedule).
 3. **Default FCFS pre-registration activities:** **`ADYA Olympics`** and **`Teen Olympics`** (still toggleable per activity by admins).
 4. **Cancellation cutoff:** **Removed** — anytime cancellation with immediate auto-confirm waitlist promotion.
-5. **First build step:** Interactive **clickable prototype** (plan approved before building).
+5. **First build step:** Interactive **clickable prototype** (built and hosted on GitHub Pages).
+6. **Phase 3 profiles & group chat:** **`13+`** only; **single Teen room (`13–17`)**; **auto-hide after 2 unique flags** pending admin review; **chat-only block** (schedule, Activities, and alerts remain accessible); **multiple-choice past-5-years conventions** field pre-populated by an admin.
