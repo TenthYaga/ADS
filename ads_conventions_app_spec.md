@@ -140,6 +140,17 @@ Only sessions marked `type = activity` with `pre_reg_enabled = true` enforce spo
 * **Messaging Center:** Compose, target, preview recipient count (including parent-email dedup count), schedule, and send broadcasts.
 * **Phase 3 Chat Moderation Queue & Past Conventions Manager:** Review flagged/auto-hidden messages with surrounding context, dismiss flags, remove messages, block/unblock senders from chat, inspect moderation audit log, and manage the pre-populated **Past 5 Years Conventions** list used in attendee profiles.
 
+### 4.8 Phase 4: Wild Apricot CRM Integration & Non-Attendee Member View
+* **Wild Apricot Single Source of Truth:** Sync member identity, family bundles, chapter/city, membership status, and convention registration records from **Wild Apricot** via API / OAuth (replacing manual CSV imports).
+* **Unique CRM Profile Strategy (Family Bundles):**
+  * Assign each family member a unique `external_crm_id` (`wild_apricot_contact_id`) so convention history carries forward seamlessly year to year (including aging up from `Teens` → `ADYA` → `Adults`).
+  * **Kids (`0–12`):** Remain linked contacts under the parent’s Wild Apricot bundle—no independent email or login required (consistent with strict `< 13` rule).
+  * **Teens (`13–17`):** Have a unique CRM contact ID with optional app login once parental consent is captured; billing and membership administration stay with the parent bundle admin.
+* **Automatic Convention History:** Automatically populate each member’s past conventions attended from Wild Apricot registration records (replaces manual self-selection).
+* **Non-Attendee Member Access (Read-Only Highlights):**
+  * **Can view:** Public convention schedule, approved **`ALL`-ages photo wall posts**, official highlights/recaps, and general ADS announcements.
+  * **Cannot view:** Live age-group chat rooms (especially `Teens 13–17`), teen/minor mini-profiles, attendee-only/age-specific photos, Activities registration, or any individual/family schedules.
+
 ---
 
 ## 5. Data Model
@@ -168,7 +179,7 @@ erDiagram
 | Entity | Key Fields |
 | :--- | :--- |
 | **`Family`** | `id`, `family_name`, `created_at` |
-| **`Attendee`** | `id` (PK), `family_id` (FK), `name`, `email` *(non-unique)*, `age`, `primary_group_id`, `sub_group_label`, `role` (`attendee` / `coordinator` / `admin`), `scoped_tracks[]`, `accessibility_prefs`, `push_tokens[]` |
+| **`Attendee`** | `id` (PK), `external_crm_id` *(nullable, maps to Wild Apricot Contact ID)*, `family_id` (FK), `name`, `email` *(non-unique)*, `age`, `primary_group_id`, `sub_group_label`, `role` (`attendee` / `coordinator` / `admin`), `is_registered_for_convention` *(boolean — separates active attendees from non-attendee members)*, `scoped_tracks[]`, `accessibility_prefs`, `push_tokens[]` |
 | **`FamilyLink`** | `id`, `family_id`, `attendee_a_id`, `attendee_b_id`, `relationship` (`parent_of` / `child_of` / `spouse` / `sibling`), `can_manage` (`boolean`, default `true` for parent → child under management age) |
 | **`AgeGroup`** | `id`, `code` (`BABY`, `KIDS`, `TEENS`, `ADYA`, `ADULTS`, `ALL`), `label`, `min_age`, `max_age` (`ADYA`: 18–39, `ADULTS`: 40–120) |
 | **`Session`** | `id`, `title`, `type` (`session` / `common` / `activity`), `convention_day`, `start_at`, `end_at`, `category` (`CORA`, `Fitness`, etc.), `allowed_age_codes[]`, `sub_age_labels[]`, `modifiers[]` (`Ladies`, `Men`, `21+`, `30+`), `room_name`, `is_offsite`, `venue_address`, `map_url`, `meetup_point`, `departure_time`, `priced_separately`, `external_url`, `notes`, `description`, `speakers[]` |
@@ -196,6 +207,7 @@ erDiagram
 6. **Child privacy:** Attempting to fetch another family’s minor profile or schedule returns `403 Forbidden`.
 7. **Age-group chat isolation & auto-hide (Phase 3):** Teen (`13–17`) accounts cannot read or post in `ADYA` / `Adults` rooms (enforced server-side). A message flagged by **2 unique users** transitions to `auto_hidden` immediately until reviewed. A `ChatBlock` blocks chat access **only**—schedule, Activities, and alerts remain unaffected.
 8. **Photo wall notification (Phase 3):** Only **approved/published** photo posts trigger the automated group message with `deep_link_url` to the post; pending or removed posts never notify attendees.
+9. **Non-attendee member boundary (Phase 4):** Members with `is_registered_for_convention = false` receive `403 Forbidden` for live age-group chat rooms, minor profiles, attendee-only photos, Activities registration, and personal/family schedules; they can access only the public schedule, approved `ALL`-ages photo posts, and general announcements.
 
 ---
 
@@ -206,6 +218,7 @@ erDiagram
 | **MVP (Year 1 Core)** | Magic-link / Google Sign-In with shared-email profile switcher, full age-filtered Program + Tracks (`CORA`, `Fitness`, etc.) + 4:00 AM Convention Day clock, Offsite Outing cards, My Schedule with conflicts & offline cache, **Family Hub** (full family visibility + parent management), **FCFS Pre-Registration** with atomic caps, auto-confirm waitlists & per-activity parent/child toggle, **Admin Console** (`.xlsx`/CSV importers, FCFS manager, targeted messaging with push/email fallback), Essentials Hub + venue map, Large Text mode. |
 | **Phase 2 (Community & On-Site Polish)** | Session ratings & feedback, opt-in adult-only networking directory, questions to the convention administrators, track-coordinator scoped admin roles, printable daily PDF schedules, scheduled morning digest broadcasts, live `.ics` calendar feed subscription. |
 | **Phase 3 (Safety, Media, Social & Wayfinding)** | Kids’ room QR/PIN check-in & authorized pickup log, **moderated photo wall/gallery (with auto-message + link to the respective group on publish/approval)**, interactive floor-plan routing, **opt-in `13+` mini profiles (with admin-populated past-5-years conventions multi-select)**, **age-group group chat (`13–17` single room, `18–39`, `40+`)**, **message flagging with auto-hide (2 flags) & admin moderation (remove message / chat-only block)**. |
+| **Phase 4 (CRM & Year-Round Community)** | **Wild Apricot CRM sync** (unique `external_crm_id` per family member inside parent-owned bundles, automatic chapter & past-convention history, year-over-year age-group rollover) and **non-attendee member view** (public schedule, approved `ALL`-ages photo highlights, and general announcements only—strictly isolated from live chats, minor profiles, and private schedules). |
 
 ---
 
@@ -218,3 +231,4 @@ erDiagram
 5. **First build step:** Interactive **clickable prototype** (built and hosted on GitHub Pages).
 6. **Phase 3 profiles & group chat:** **`13+`** only; **single Teen room (`13–17`)**; **auto-hide after 2 unique flags** pending admin review; **chat-only block** (schedule, Activities, and alerts remain accessible); **multiple-choice past-5-years conventions** field pre-populated by an admin.
 7. **Phase 3 photo wall notifications:** Posting/approving a photo on the convention wall automatically sends a message with a direct link to the post to the **respective age group** (or **All Ages** for common posts).
+8. **Phase 4 Wild Apricot CRM integration:** Planned for Phase 4 using unique Contact IDs (`external_crm_id`) inside parent-owned family bundles and a read-only highlights view for non-attendee members (`is_registered_for_convention = false`).
