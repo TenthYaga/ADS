@@ -122,7 +122,11 @@ Only sessions marked `type = activity` with `pre_reg_enabled = true` enforce spo
 * **Venue Map:** Floor plans for Sheraton Grand Chicago meeting rooms (`Ballrooms 1–10`, `Michigan AB`, `Gold Coast`, `Pullman`, `Columbus AB`, `Superior AB`, `Wrigleyville`, `Fountainview`, `Chi Bar`, `Hotel Pool`, `Registration Desk`).
 * **Essentials Hub:** FAQ, dress codes, shuttle/bus info, quiet/reflection rooms, parking, help desk & first-aid contacts.
 * **Accessibility:** **Large Text / High Contrast** toggle persisted per device, plus **Printable Daily Schedule (PDF)** export for attendees who prefer paper.
-* **Phase 2 Community & Engagement Extras:** Session ratings & feedback, opt-in **adult-only** networking directory, and questions to the convention administrators.
+* **Phase 2 Community & Engagement Extras:** Session ratings & feedback, opt-in **adult-only** networking directory, questions to the convention administrators, and **Session Check-In (one-tap prompt + room QR codes)**:
+  * **One-tap prompt:** Gentle in-app prompt on Home / My Schedule around session start time (*“In [Session]? Tap to check in”*).
+  * **Room QR code:** Static printable QR code per room for walk-ins; server matches the scan to whichever session is currently active in that room.
+  * **Non-intrusive & ephemeral:** Strictly manual tap/scan (no GPS or background tracking). Check-ins **auto-expire** when the session ends (or on manual *Check out*).
+  * **Visibility by age:** **Kids (`0–12`)** visible only to family/authorized staff; **Teens (`13–17`)** visible to family + opt-in to peers in `Teens (13–17)` only; **Adults (`18+`)** opt-in (*Family only* vs. *My age group / friends*).
 * **Phase 3 Safety, Media, Social & Wayfinding Extras:**
   * Kids’ room QR/PIN check-in & authorized pickup log *(under Family Hub)*, interactive floor-plan routing, and **moderated photo wall/gallery** (when a photo post is published/approved, automatically send an in-app/push message to the respective age group—or **All Ages** for common posts—with a direct link to the post; rate-limited/batched to avoid spam).
   * **Opt-In Mini Profiles (`13+`):** Attendees aged `13+` can add info about themselves to break the ice within their age group (display name—defaulting to *First Name + Last Initial* for minors `13–17`—chapter/city, short bio, interest tags, and a **multiple-choice field to select which conventions they’ve attended in the past 5 years**, with entries **pre-populated by an admin**). Strictly excludes email, phone number, address, and external social handles for minors.
@@ -138,7 +142,7 @@ Only sessions marked `type = activity` with `pre_reg_enabled = true` enforce spo
   * Allows multiple attendees with the same `email`.
 * **FCFS Activity Manager:** Toggle pre-registration, set `max_spots`, open/close times, `allow_parent_guardian`, `parent_counts_toward_cap`, view/export participant & waitlist rosters, manually promote/remove participants.
 * **Messaging Center:** Compose, target, preview recipient count (including parent-email dedup count), schedule, and send broadcasts.
-* **Phase 2 Registration / Interest Heat Map (Admin-Only):** Aggregated matrix of sessions (or rolled up by category/track and filtered by day) vs. the **3 main age groups** (**Teens**, **ADYA 18–39**, **Adults 40+**) with an optional toggle for **Baby (0–3)**, **Kids (4–11)**, and sub-groups. Supports switching between **raw count** and **% of age group**, clicking cells for the `bookmarked` / `confirmed` / `waitlisted` breakdown, and never exposes minor names publicly.
+* **Phase 2 Registration / Interest Heat Map (Admin-Only):** Aggregated matrix of sessions (or rolled up by category/track and filtered by day) vs. the **3 main age groups** (**Teens**, **ADYA 18–39**, **Adults 40+**) with an optional toggle for **Baby (0–3)**, **Kids (4–11)**, and sub-groups. Supports switching between **raw count** and **% of age group**, clicking cells for the `bookmarked` / `confirmed` / `waitlisted` breakdown, an optional **“Planned vs. Checked In”** overlay from session check-ins, and never exposes minor names publicly.
 * **Phase 3 Chat Moderation Queue & Past Conventions Manager:** Review flagged/auto-hidden messages with surrounding context, dismiss flags, remove messages, block/unblock senders from chat, inspect moderation audit log, and manage the pre-populated **Past 5 Years Conventions** list used in attendee profiles.
 
 ### 4.8 Phase 4: Wild Apricot CRM Integration & Non-Attendee Member View
@@ -175,6 +179,8 @@ erDiagram
     ATTENDEE ||--o{ CHAT_BLOCK : restricted_by
     ATTENDEE ||--o{ PHOTO_POST : uploads
     PHOTO_POST }o--o| MESSAGE : notifies
+    SESSION ||--o{ SESSION_CHECK_IN : records
+    ATTENDEE ||--o{ SESSION_CHECK_IN : checks_in
 ```
 
 | Entity | Key Fields |
@@ -186,6 +192,7 @@ erDiagram
 | **`Session`** | `id`, `title`, `type` (`session` / `common` / `activity`), `convention_day`, `start_at`, `end_at`, `category` (`CORA`, `Fitness`, etc.), `allowed_age_codes[]`, `sub_age_labels[]`, `modifiers[]` (`Ladies`, `Men`, `21+`, `30+`), `room_name`, `is_offsite`, `venue_address`, `map_url`, `meetup_point`, `departure_time`, `priced_separately`, `external_url`, `notes`, `description`, `speakers[]` |
 | **`ActivityConfig`** | `session_id` (PK/FK), `pre_reg_enabled`, `max_spots`, `confirmed_count` *(server-maintained)*, `waitlist_enabled`, `reg_opens_at`, `reg_closes_at`, `allow_parent_guardian`, `parent_counts_toward_cap` |
 | **`Registration`** | `id`, `session_id`, `attendee_id`, `registered_by_attendee_id`, `is_accompanying_parent`, `status` (`bookmarked` / `confirmed` / `waitlisted` / `cancelled`), `created_at` *(strict FCFS ordering)*, `promoted_at`, `cancelled_at` |
+| **`SessionCheckIn`** *(Phase 2)* | `id`, `session_id`, `attendee_id`, `method` (`prompt` / `room_qr`), `visibility` (`family_only` / `age_group` / `friends`), `checked_in_at`, `expires_at` *(auto-set to session `end_at`)*, `checked_out_at` |
 | **`Message`** | `id`, `title`, `body`, `priority` (`standard` / `urgent`), `target_type` (`all` / `age_group` / `parents_of_age_group` / `session_confirmed` / `session_waitlist` / `category` / `family`), `target_values[]`, `channels[]` (`in_app`, `push`, `email`), `deep_link_url` *(optional)*, `scheduled_for`, `sent_at`, `created_by` |
 | **`MessageDelivery`** | `id`, `message_id`, `attendee_id`, `email_used`, `channel`, `status` (`queued` / `sent` / `delivered` / `failed` / `deduplicated`), `read_at` |
 | **`AttendeeProfile`** *(Phase 3, `13+`)* | `attendee_id` (PK/FK), `display_name`, `chapter_city`, `bio`, `interests[]`, `attended_convention_ids[]` *(multi-select)*, `profile_visible`, `chat_guidelines_accepted_at` |
@@ -209,6 +216,7 @@ erDiagram
 7. **Age-group chat isolation & auto-hide (Phase 3):** Teen (`13–17`) accounts cannot read or post in `ADYA` / `Adults` rooms (enforced server-side). A message flagged by **2 unique users** transitions to `auto_hidden` immediately until reviewed. A `ChatBlock` blocks chat access **only**—schedule, Activities, and alerts remain unaffected.
 8. **Photo wall notification (Phase 3):** Only **approved/published** photo posts trigger the automated group message with `deep_link_url` to the post; pending or removed posts never notify attendees.
 9. **Non-attendee member boundary (Phase 4):** Members with `is_registered_for_convention = false` receive `403 Forbidden` for live age-group chat rooms, minor profiles, attendee-only photos, Activities registration, and personal/family schedules; they can access only the public schedule, approved `ALL`-ages photo posts, and general announcements.
+10. **Ephemeral session check-ins (Phase 2):** Active check-ins auto-expire at session `end_at` (or on manual *Check out*) so no permanent location trail is shown to peers. `Kids (0–12)` check-ins are never exposed outside family/authorized staff, and `Teens (13–17)` opt-in sharing is scoped strictly to `Teens (13–17)`.
 
 ---
 
@@ -217,7 +225,7 @@ erDiagram
 | Phase | Scope |
 | :--- | :--- |
 | **MVP (Year 1 Core)** | Magic-link / Google Sign-In with shared-email profile switcher, full age-filtered Program + Tracks (`CORA`, `Fitness`, etc.) + 4:00 AM Convention Day clock, Offsite Outing cards, My Schedule with conflicts & offline cache, **Family Hub** (full family visibility + parent management), **FCFS Pre-Registration** with atomic caps, auto-confirm waitlists & per-activity parent/child toggle, **Admin Console** (`.xlsx`/CSV importers, FCFS manager, targeted messaging with push/email fallback), Essentials Hub + venue map, Large Text mode. |
-| **Phase 2 (Community & On-Site Polish)** | Session ratings & feedback, opt-in adult-only networking directory, questions to the convention administrators, track-coordinator scoped admin roles, **admin-only registration/interest heat map by age group (count & %)**, printable daily PDF schedules, scheduled morning digest broadcasts, live `.ics` calendar feed subscription. |
+| **Phase 2 (Community & On-Site Polish)** | Session ratings & feedback, opt-in adult-only networking directory, questions to the convention administrators, track-coordinator scoped admin roles, **session check-in (one-tap prompt + static room QR codes, auto-expiring with age-appropriate opt-in visibility)**, **admin-only registration/interest heat map by age group (count, %, & Planned vs. Checked In overlay)**, printable daily PDF schedules, scheduled morning digest broadcasts, live `.ics` calendar feed subscription. |
 | **Phase 3 (Safety, Media, Social & Wayfinding)** | Kids’ room QR/PIN check-in & authorized pickup log, **moderated photo wall/gallery (with auto-message + link to the respective group on publish/approval)**, interactive floor-plan routing, **opt-in `13+` mini profiles (with admin-populated past-5-years conventions multi-select)**, **age-group group chat (`13–17` single room, `18–39`, `40+`)**, **message flagging with auto-hide (2 flags) & admin moderation (remove message / chat-only block)**. |
 | **Phase 4 (CRM & Year-Round Community)** | **Wild Apricot CRM sync** (unique `external_crm_id` per family member inside parent-owned bundles, automatic chapter & past-convention history, year-over-year age-group rollover) and **non-attendee member view** (public schedule, approved `ALL`-ages photo highlights, and general announcements only—strictly isolated from live chats, minor profiles, and private schedules). |
 
@@ -234,3 +242,4 @@ erDiagram
 7. **Phase 3 photo wall notifications:** Posting/approving a photo on the convention wall automatically sends a message with a direct link to the post to the **respective age group** (or **All Ages** for common posts).
 8. **Phase 4 Wild Apricot CRM integration:** Planned for Phase 4 using unique Contact IDs (`external_crm_id`) inside parent-owned family bundles and a read-only highlights view for non-attendee members (`is_registered_for_convention = false`).
 9. **Phase 2 Admin Interest Heat Map:** Aggregated count & `% of age group` view across the 3 main groups (`Teens`, `ADYA 18–39`, `Adults 40+`), with optional toggles for `Baby`/`Kids` and sub-groups.
+10. **Phase 2 Session Check-In:** Non-intrusive manual **one-tap prompt** + **static room QR codes** (no GPS), auto-expiring at session end, with opt-in visibility guardrails by age (`0–12` family/staff only; `13–17` peers within `13–17`; `18+` opt-in).
